@@ -180,6 +180,13 @@ main:focus { outline: none; }
 .stores li.live a:hover { opacity: .88; }
 .stores li.live small { color: inherit; opacity: .8; }
 .stores b { font-size: 1.0625rem; line-height: 1.25; }
+/* The stores' own badges, unaltered (Apple and Google allow their marks only as these badges). Same height side by side. */
+.stores li.badge { padding: 0; min-height: 0; background: none; }
+.stores li.badge a, .store-badge { display: block; line-height: 0; border-radius: 9px; transition: opacity var(--dur-fast) var(--ease-out); }
+.stores li.badge a:hover, .store-badge:hover { opacity: .85; }
+.stores li.badge a:focus-visible, .store-badge:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.stores li.badge img, .store-badge img { display: block; height: 52px; width: auto; }
+.store-badge { align-self: flex-start; }
 .hero-note { margin-top: var(--space-lg); font-size: var(--text-small); color: var(--muted); }
 .hero-note a { margin-left: var(--space-2xs); white-space: nowrap; }
 

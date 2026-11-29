@@ -101,12 +101,12 @@ change was made, and deployed database state was not inspected.
 
 Implemented:
 
-- About section with the public brand, VOTEBT operator, founder, Toronto,
-  founding year, official LinkedIn links and support address. Organization
+- About section with the public brand, the operator (1001062572 Ontario Inc.,
+  operating as CRN Studio), Toronto, the company LinkedIn link and support address. Organization
   microdata describes these facts without adding executable JavaScript.
 - Shared footer and navigation expose About, both legal policies, support,
-  deletion, email and both LinkedIn profiles. Only the two exact official
-  LinkedIn URLs are allowed as external navigation by the security gate.
+  deletion, email and the company LinkedIn page. Only the exact official
+  LinkedIn URL are allowed as external navigation by the security gate.
   External resources and API permissions remain restricted.
 - Product copy explains voting-only participation, Discover eligibility,
   mutual likes, two accepted introduction decisions and chat permissions.

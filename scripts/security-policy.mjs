@@ -12,7 +12,6 @@ const site = 'https://votebettertogether.com';
 // leave the site. These are navigation destinations, never asset, script or
 // API permissions.
 const externalLinks = new Set([
-  'https://www.linkedin.com/in/ahmetfceren',
   'https://www.linkedin.com/company/vote-better-together/',
   'https://apps.apple.com/app/id6817733699',
   'https://play.google.com/store/apps/details?id=com.ahmettceren.voteclaude.rn'
