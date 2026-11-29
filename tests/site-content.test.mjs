@@ -58,15 +58,22 @@ test('sitemap indexes public documents and excludes auth, errors and duplicate a
 test('footer identifies the operator and exposes required support and identity destinations', () => {
   for (const file of requiredPages.filter(f => f === 'index.html' || f.endsWith('/index.html') || f === '404.html')) {
     const footer = read(file).split('<footer class="foot">')[1];
-    assert.ok(footer.includes('Made in Toronto by <span itemprop="legalName">VOTEBT</span>'), file);
-    for (const url of ['/#about', '/privacy/', '/terms/', '/support/', '/delete-account/', '/child-safety/', '/kvkk/', 'mailto:support@votebettertogether.com', 'https://www.linkedin.com/in/ahmetfceren', 'https://www.linkedin.com/company/vote-better-together/']) assert.ok(footer.includes(`href="${url}"`), `${file}: footer ${url}`);
+    assert.ok(footer.includes('Made in Toronto by <span itemprop="legalName">1001062572 Ontario Inc.</span>, operating as <span itemprop="alternateName">CRN Studio</span>.'), file);
+    assert.ok(!footer.includes('linkedin.com/in/'), file + ': no founder LinkedIn (the owner, 29 Nov 2026)');
+    for (const url of ['/#about', '/privacy/', '/terms/', '/support/', '/delete-account/', '/child-safety/', '/kvkk/', 'mailto:support@votebettertogether.com', 'https://www.linkedin.com/company/vote-better-together/']) assert.ok(footer.includes(`href="${url}"`), `${file}: footer ${url}`);
   }
   // The operator is named in every footer (the owner, 26 Oct 2026: no
-  // founder block on the homepage, "Made in Toronto by VOTEBT" is enough).
+  // founder block on the homepage). Since 29 Nov 2026 the operator is the
+  // corporation 1001062572 Ontario Inc., trade name CRN Studio; VOTEBT is gone.
   const home = read('index.html');
   assert.ok(home.includes('itemtype="https://schema.org/Organization"'));
-  assert.ok(home.includes('itemprop="legalName">VOTEBT'));
-  assert.ok(home.includes('itemprop="foundingDate">2026'));
+  assert.ok(home.includes('itemprop="legalName">1001062572 Ontario Inc.'));
+  for (const file of ['index.html', 'privacy/index.html', 'terms/index.html', 'kvkk/index.html', 'child-safety/index.html', 'support/index.html']) {
+    const html = read(file);
+    assert.ok(!/VOTEBT|sole proprietorship|şahıs işletmesi/i.test(html), file + ': no trace of the old sole proprietorship');
+  }
+  assert.ok(read('privacy/index.html').includes('Name: 1001062572 Ontario Inc., operating as CRN Studio'), 'privacy names the controller');
+  assert.ok(read('kvkk/index.html').includes('Unvanı: 1001062572 Ontario Inc., operating as CRN Studio'), 'KVKK names the controller');
 });
 
 test('all published pages use the current App Store artwork, and the homepage links to both store listings', () => {

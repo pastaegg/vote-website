@@ -37,7 +37,7 @@ const YEAR = 2026;
    as the app's build (mobile/eas.json in the app repo); an environment
    variable overrides one. */
 const VALUES = {
-  controllerName: process.env.LEGAL_CONTROLLER_NAME || 'VOTEBT',
+  controllerName: process.env.LEGAL_CONTROLLER_NAME || '1001062572 Ontario Inc., operating as CRN Studio',
   controllerAddress: process.env.LEGAL_CONTROLLER_ADDRESS || 'Toronto, Ontario, Canada',
   contact: process.env.SUPPORT_CONTACT || EMAIL,
   hostingRegion: process.env.LEGAL_HOSTING_REGION || 'Canada (Central)'
@@ -124,7 +124,7 @@ ${body}
 </main>
 <footer class="foot">
   <div class="wrap">
-    <div class="foot-identity" id="about" itemscope itemtype="https://schema.org/Organization"><p>© ${YEAR} <span itemprop="name">${NAME}</span>. All rights reserved.</p><p>Made in Toronto by <span itemprop="legalName">VOTEBT</span>, since <span itemprop="foundingDate">${YEAR}</span>.</p><a href="mailto:${EMAIL}" itemprop="email">${EMAIL}</a></div>
+    <div class="foot-identity" id="about" itemscope itemtype="https://schema.org/Organization"><p>© ${YEAR} <span itemprop="name">${NAME}</span>. All rights reserved.</p><p>Made in Toronto by <span itemprop="legalName">1001062572 Ontario Inc.</span>, operating as <span itemprop="alternateName">CRN Studio</span>.</p><a href="mailto:${EMAIL}" itemprop="email">${EMAIL}</a></div>
     <nav aria-label="Footer">
       <a href="/">Home</a>
       <a href="/#about">About</a>
@@ -136,7 +136,6 @@ ${body}
       <a href="/kvkk/" lang="tr">KVKK Aydınlatma Metni</a>
     </nav>
     <nav class="foot-social" aria-label="LinkedIn">
-      <a href="https://www.linkedin.com/in/ahmetfceren" rel="noopener noreferrer">Founder LinkedIn</a>
       <a href="https://www.linkedin.com/company/vote-better-together/" rel="noopener noreferrer">Company LinkedIn</a>
     </nav>
   </div>
@@ -250,7 +249,7 @@ pages['support/index.html'] = docPage({
       ['Trust your instincts', 'Use the safety menu to unmatch, block or report a concern, or email support if you cannot use the app.']
     ] },
     { title: 'Contact', rows: [
-      ['Who operates Vote', 'Vote: Better Together is independently developed and operated by VOTEBT, an Ontario-registered Sole Proprietorship based in Toronto, Ontario, Canada.'],
+      ['Who operates Vote', 'Vote: Better Together is independently developed and operated by 1001062572 Ontario Inc., operating as CRN Studio, a corporation incorporated in Ontario and based in Toronto, Ontario, Canada.'],
       ['If you can’t use the app', `<p>Write to <a href="mailto:${EMAIL}">${EMAIL}</a>. Send it from the e-mail address of your Vote account if you can, or tell us how you sign in (Apple, Google or e-mail), so we can find your account.</p>`]
     ] }
   ]
@@ -265,7 +264,7 @@ pages['child-safety/index.html'] = docPage({
   updated: '26 October 2026',
   intro: `<p class="note">To raise a child safety concern outside the app, email <a href="mailto:${EMAIL}">${EMAIL}</a> with “Child safety” in the subject. Please do not attach or forward any image. If a child or anyone else is in immediate danger, contact local emergency services first: Vote cannot send help.</p>`,
   parts: [{ rows: [
-    ['Our standard', '<p>Vote: Better Together is operated by VOTEBT, a sole proprietorship in Toronto, Ontario, Canada. Our <a href="/terms/">Terms of Use</a> and Community guidelines forbid anything sexual involving a minor, in dating or in Community. This covers child sexual abuse and exploitation (CSAE) and child sexual abuse material (CSAM), and an adult seeking sexual contact with a minor. We have zero tolerance: it leads to removal.</p>'],
+    ['Our standard', '<p>Vote: Better Together is operated by 1001062572 Ontario Inc., operating as CRN Studio, a corporation in Toronto, Ontario, Canada. Our <a href="/terms/">Terms of Use</a> and Community guidelines forbid anything sexual involving a minor, in dating or in Community. This covers child sexual abuse and exploitation (CSAE) and child sexual abuse material (CSAM), and an adult seeking sexual contact with a minor. We have zero tolerance: it leads to removal.</p>'],
     ['Adults only', '<p>Vote is only for people aged 18 or over. The app checks your age from your birth date when you join. Members can report someone who may be under 18, and those reports are handled first. When we learn that an account belongs to someone under 18, we close it and delete its data, except what we must keep for safety or by law. A photo that shows anyone under 18, even with the member, is turned down.</p>'],
     ['Every new profile photo is checked by a person', '<p>A person on Vote’s team checks every new profile photo before anyone else sees it. Until then it shows as “In review”. Vote uses no automated face recognition, and no profile photo is classified automatically.</p>'],
     ['How to report in the app', '<p>On any profile, pair, introduction or chat, open the menu and choose Report. Reports can also be made about a chat photo and about Community profiles, rooms, posts, comments and messages. “Underage” is one of the reasons you can choose. Reports are confidential: the person is never told who reported them. By default, reporting someone also blocks them.</p><p>You can also block from the same menu. A block works at once and both ways, and a match, chat or introduction it ended stays closed. If you can’t open the app, email <a href="mailto:' + EMAIL + '">' + EMAIL + '</a> with “Child safety” in the subject.</p>'],

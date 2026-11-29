@@ -9,7 +9,7 @@ export default {
       "sections": {
         "controller": [
           "Veri sorumlusu",
-          "6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca kişisel verileriniz, veri sorumlusu sıfatıyla aşağıda bilgileri yer alan işletme tarafından işlenir:\nUnvanı: {controllerName}\nHukuki niteliği: Kanada’nın Ontario eyaletinde tescilli şahıs işletmesi\nAdresi: {controllerAddress}\nİletişim: {contact}\nUygulama içi başvuru kanalı: Ayarlar › Yardım ve destek\nVeri sorumlusu Türkiye’de yerleşik değildir. Türkiye’de yerleşik olmayan veri sorumluları, KVKK uyarınca Türkiye’de bir veri sorumlusu temsilcisi atar. Temsilcinin bilgileri, atandığında bu metinde yayımlanır."
+          "6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca kişisel verileriniz, veri sorumlusu sıfatıyla aşağıda bilgileri yer alan işletme tarafından işlenir:\nUnvanı: {controllerName}\nHukuki niteliği: Kanada’nın Ontario eyaletinde kurulmuş şirket (corporation), Ontario şirket numarası 1001062572\nAdresi: {controllerAddress}\nİletişim: {contact}\nUygulama içi başvuru kanalı: Ayarlar › Yardım ve destek\nVeri sorumlusu Türkiye’de yerleşik değildir. Türkiye’de yerleşik olmayan veri sorumluları, KVKK uyarınca Türkiye’de bir veri sorumlusu temsilcisi atar. Temsilcinin bilgileri, atandığında bu metinde yayımlanır."
         ],
         "scope": [
           "Bu metnin amacı ve kapsamı",

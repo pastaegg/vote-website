@@ -75,7 +75,7 @@ test('ambiguous raw script closing syntax cannot hide later HTML elements', () =
 test('HTML comment escaping inside scripts must not change tokenizer boundaries', () => reject(auth.replace(authScript, '<!--<script>bad()</script>'), /ambiguous script raw-text escaping/, authFile));
 test('text before a doctype cannot make the browser enter the body first', () => reject('unexpected' + normal, /doctype must precede/));
 test('boolean attributes can precede other attributes safely', () => checkSecurityPage(inject('<button hidden type=button>Button</button>'), 'index.html', css));
-for (const url of ['https://www.linkedin.com/in/ahmetfceren', 'https://www.linkedin.com/company/vote-better-together/']) {
+for (const url of ['https://www.linkedin.com/company/vote-better-together/']) {
   test(`allows official identity navigation: ${url}`, () => {
     checkSecurityPage(inject(`<a href="${url}" rel="noopener noreferrer">LinkedIn</a>`), 'index.html', css);
     checkSecurityPage(inject(`<a href="${url}" rel="noreferrer noopener" target="_blank">LinkedIn</a>`), 'index.html', css);
@@ -96,7 +96,7 @@ for (const url of ['https://apps.apple.com/app/id6817733699', 'https://play.goog
 for (const url of ['https://play.google.com/store/apps/details?id=com.ahmettceren.voteclaude.rn.other', 'https://play.google.com/store/apps/details?id=com.ahmettceren.voteclaude.rn&amp;referrer=x', 'https://play.google.com/store/apps/details?id=com.example.app', 'https://play.google.com.evil.invalid/store/apps/details?id=com.ahmettceren.voteclaude.rn', 'https://apps.apple.com/app/id1']) {
   test(`rejects store-link lookalike: ${url}`, () => reject(inject(`<a href="${url}" rel="noopener noreferrer">Store</a>`)));
 }
-for (const url of ['https://www.linkedin.com/in/ahmetfceren?redirect=bad', 'https://www.linkedin.com/in/ahmetfceren/other', 'https://www.linkedin.com.evil.invalid/in/ahmetfceren', 'https://www.linkedin.com/company/another-business/']) {
+for (const url of ['https://www.linkedin.com/in/ahmetfceren', 'https://www.linkedin.com/in/ahmetfceren?redirect=bad', 'https://www.linkedin.com/in/ahmetfceren/other', 'https://www.linkedin.com.evil.invalid/in/ahmetfceren', 'https://www.linkedin.com/company/another-business/']) {
   test(`rejects identity-link lookalike: ${url}`, () => reject(inject(`<a href="${url}" rel="noopener noreferrer">LinkedIn</a>`)));
 }
 test('meta refresh is limited to the fixed internal aliases', () => {
