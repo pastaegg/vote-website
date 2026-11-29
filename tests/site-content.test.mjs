@@ -85,6 +85,12 @@ test('all published pages use the current App Store artwork, and the homepage li
   const play = 'href="https://play.google.com/store/apps/details?id=com.ahmettceren.voteclaude.rn"';
   assert.equal(home.split(play).length - 1, 2, 'official Google Play link, in the hero and in the closing section');
   assert.ok(!/coming soon/i.test(home), 'no store is announced as coming soon');
+  // Each store link carries that store's own badge, kept as the store supplies it, in the hero and the closing section.
+  for (const [badge, alt] of [['/assets/img/badges/app-store.svg', 'Download on the App Store'], ['/assets/img/badges/google-play.png', 'Get it on Google Play']]) {
+    assert.ok(fs.existsSync(path.join(root, badge.slice(1))), badge + ' is present');
+    assert.equal(home.split('src="' + badge + '"').length - 1, 2, badge + ' in the hero and in the closing section');
+    assert.ok(home.includes('alt="' + alt + '"'), badge + ' has the store\'s own words as its text');
+  }
   assert.ok(read('terms/index.html').includes('Vote is available on iPhone and Android.'), 'terms name both platforms');
   assert.ok(!home.includes('The Vote app icon: two overlapping circles'), 'obsolete icon description removed');
   const manifest = JSON.parse(read('site.webmanifest'));
