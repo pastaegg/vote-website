@@ -52,9 +52,7 @@ const slug = s => s.toLowerCase().normalize('NFKD').replace(/[‘’“”"']/g,
 const linkEmail = s => s.replaceAll(EMAIL, `<a href="mailto:${EMAIL}">${EMAIL}</a>`);
 const read = f => fs.readFileSync(path.join(root, 'src', f), 'utf8');
 
-/* The app's mark (www/app/ui/icons.js mark): two circles in the ink, the
-   lens between them in the Orbit's middle colour. */
-// The app icon (the 1.1.1 Cupid painting), small, beside the name.
+// The app icon (the 1.1.2 Eros painting), small, beside the name.
 const MARK = '<img src="/assets/img/app-store-icon.png" width="34" height="34" alt="" decoding="async">';
 
 const digest = value => crypto.createHash('sha256').update(value).digest('base64');
@@ -82,7 +80,7 @@ ${securityHead(csp)}${head}<meta name="viewport" content="width=device-width, in
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0F1310" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${NAME}">
