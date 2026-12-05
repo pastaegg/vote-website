@@ -19,31 +19,32 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 /* Tokens: the app's own Design System V2 (mobile/components/theme.tsx in the
-   app repo). Light is the app's Day, dark is its Night; same hex values,
+   app repo), in its Ebony × Tea Rose look (1.1.2, Dec 2026). Light is the
+   app's Day, dark is its Night; same hex values,
    same corner radii, the same type roles scaled for a web page, and
    lib/motion.ts's one curve and four durations. */
 :root {
   color-scheme: light dark;
   --paper: #FFFFFF;          /* bg */
-  --paper-2: #F7F9F9;        /* surface: a card is told by its tone */
-  --paper-3: #EFF3F4;        /* surface2 */
-  --paper-4: #E1E8ED;        /* surface3 */
-  --ink: #0F1419;            /* ink */
-  --ink-2: #536471;          /* ink2 */
-  --muted: #5F6E7B;          /* ink3 */
-  --rule: #EFF3F4;           /* line */
-  --rule-strong: #CFD9DE;    /* line2 */
+  --paper-2: #F8F4F1;        /* surface: a card is told by its tone */
+  --paper-3: #F2ECE8;        /* surface2 */
+  --paper-4: #E7DFDA;        /* surface3 */
+  --ink: #1D221E;            /* ink */
+  --ink-2: #565B55;          /* ink2 */
+  --muted: #646962;          /* ink3 */
+  --rule: #F2ECE8;           /* line */
+  --rule-strong: #D9CFCA;    /* line2 */
   --olive: #55693A;          /* olive */
   --olive-tint: rgba(85, 105, 58, 0.14);   /* oliveTint: a chosen place */
-  --orbit-1: #55693A; --orbit-2: #6B6A36; --orbit-3: #8A6424;  /* orbit */
+  --orbit-1: #45524A; --orbit-2: #2F3A30; --orbit-3: #1E261F;  /* orbit */
   --on-orbit: #F7F5F1;       /* onOrbit */
   --link: var(--ink);        /* lilac: links are the ink, semibold */
   --focus: #55693A;
-  --btn: #0F1419;            /* aura: the primary button */
-  --btn-ink: #FFFFFF;        /* onAura */
-  --dot: #0F1419;
-  --shadow: 0 24px 60px rgba(15, 20, 25, 0.16);  /* shadow2 */
-  --phone-shadow: drop-shadow(0 24px 30px rgba(15, 20, 25, 0.22));
+  --btn: #2F3A30;            /* aura: the primary button, the ebony */
+  --btn-ink: #FAF1EE;        /* onAura: ivory */
+  --dot: #1D221E;
+  --shadow: 0 24px 60px rgba(29, 34, 30, 0.16);  /* shadow2 */
+  --phone-shadow: drop-shadow(0 24px 30px rgba(29, 34, 30, 0.22));
   --serif: 'Fraunces', ui-serif, Georgia, serif;
   --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px;
@@ -69,23 +70,23 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #000000;
-    --paper-2: #121412;
-    --paper-3: #1B1E1B;
-    --paper-4: #262926;
-    --ink: #E7E9EA;
-    --ink-2: #9A9FA4;
-    --muted: #878C91;
-    --rule: #2F3336;
-    --rule-strong: #3E4144;
+    --paper: #0F1310;
+    --paper-2: #171C18;
+    --paper-3: #1F2620;
+    --paper-4: #2A322B;
+    --ink: #F4EEEA;
+    --ink-2: #C9C4BF;
+    --muted: #AEA9A4;
+    --rule: #2A322B;
+    --rule-strong: #3B443C;
     --olive: #B8CB8C;
     --olive-tint: rgba(184, 203, 140, 0.18);
     --focus: #B8CB8C;
-    --btn: #E7E9EA;
-    --btn-ink: #000000;
-    --dot: #E7E9EA;
+    --btn: #3B4A3D;
+    --btn-ink: #FAF1EE;
+    --dot: #F4EEEA;
     --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    --phone-shadow: drop-shadow(0 0 1px rgba(231, 233, 234, 0.25));
+    --phone-shadow: drop-shadow(0 0 1px rgba(244, 238, 234, 0.25));
   }
 }
 
@@ -190,15 +191,10 @@ main:focus { outline: none; }
 .hero-note { margin-top: var(--space-lg); font-size: var(--text-small); color: var(--muted); }
 .hero-note a { margin-left: var(--space-2xs); white-space: nowrap; }
 
-/* The App Store set's glass lenses. The art's warm ground fades out on an
-   ellipse, so on Day it melts into the white page with no edge. On Night
-   it sits on a warm paper panel of the same ground. */
 .hero-art { position: relative; }
-/* The owner's Cupid painting on its green (the 1.1.1 look). */
-.hero-art img { width: 100%; border-radius: var(--r-xl); }
-@media (prefers-color-scheme: dark) {
-  .hero-art { background: linear-gradient(180deg, #F5EDE4, #E9E0D6); border-radius: var(--r-xl); overflow: hidden; }
-}
+/* The Eros painting on its ebony ground (the 1.1.2 look, the app's launch
+   painting). Its dark edge is the plate on Day and melts into Night's page. */
+.hero-art img { width: 100%; border-radius: var(--r-xl); background: #141C11; }
 @media (min-width: 960px) {
   .hero-copy { grid-column: 1 / span 6; }
   .hero-art { grid-column: 7 / span 6; }
@@ -230,41 +226,11 @@ main:focus { outline: none; }
 @media (min-width: 860px) and (max-width: 959px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .steps > .step { grid-column: span 4; } .shot img { width: min(240px, 78%); } }
 
-/* The Orb: Vote's signature. Its ring is drawn in the colours of the
-   Voice Orb as it glows on Vote (sampled from the app's own screen), on
-   the dark stage the app draws it on, in Day and Night alike. */
-.orb-section { padding-block: 0 var(--section); }
-.orb-grid { row-gap: var(--space-xl); align-items: center; }
-.orb-copy { display: grid; gap: var(--space-md); align-content: start; }
-.orb-copy p { color: var(--ink-2); font-size: var(--text-card); line-height: 1.5; max-width: 30em; }
-.orb-copy h2 { margin-bottom: var(--space-xs); }
-.orb-copy .orb-fine { font-size: var(--text-small); color: var(--muted); }
-/* The Orb in the 1.1.1 look: the bronze disc with Cupid's arrow, on the logo's green, gold for the strengths. */
-.orb-stage { --orb-1: #A57C38; --orb-2: #D9BC7E; --orb-3: #EBD6A2; --orb-4: #D9BC7E;
-  display: grid; justify-items: center; gap: var(--space-lg); padding: var(--space-2xl) var(--space-lg); border-radius: var(--r-xl); background: radial-gradient(120% 90% at 50% 30%, #4F5D12 0%, #3A4508 55%, #2C3406 100%); color: #F3E8D2; }
-.strength-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: min(100%, 400px); }
-.strength-bar span { height: 4px; border-radius: 2px; background: rgba(243, 232, 210, 0.16); }
-.strength-bar span:nth-child(-n + 2) { background: linear-gradient(90deg, var(--orb-4), var(--orb-1) 60%, var(--orb-2)); }
-.strengths { list-style: none; margin: calc(-1 * var(--space-sm)) 0 var(--space-lg); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); width: min(100%, 400px); }
-.strengths li { text-align: center; font-size: var(--text-small); line-height: 1.35; color: rgba(243, 232, 210, .62); }
-.strengths li.on { color: var(--orb-4); }
-.orb { position: relative; width: 112px; height: 112px; margin-block: var(--space-xs); }
-.orb img { display: block; width: 112px; height: 112px; border-radius: 50%; box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }
-.apart { font-size: var(--text-small); color: rgba(243, 232, 210, .62); }
-.orb::before, .orb::after { content: ""; position: absolute; left: 50%; width: 1px; height: var(--space-lg); background: rgba(243, 232, 210, 0.3); }
-.orb::before { bottom: calc(100% + var(--space-xs)); }
-.orb::after { top: calc(100% + var(--space-xs)); }
-@media (prefers-reduced-motion: no-preference) {
-  /* The Orb always breathes a little (AURA_IDLE): one 4 s breath. */
-  .orb img { animation: breathe 2s var(--ease-out) infinite alternate; }
-  @keyframes breathe { from { transform: scale(.97); } to { transform: scale(1.03); } }
-}
-@media (min-width: 960px) {
-  .orb-copy { grid-column: 1 / span 5; }
-  .orb-stage { grid-column: 7 / span 6; }
-}
+/* More than a vote: the same plates, without the step numbers. */
+.more { padding-block: 0 var(--section); }
+.more .step h3::before { content: none; }
 
-/* The promise band: the Orbit, the app's lens colour (orbit, onOrbit),
+/* The promise band: the Orbit, the ebony lit to deep (orbit, onOrbit),
    the same in Day and Night. */
 .promise { background: linear-gradient(135deg, var(--orbit-1), var(--orbit-2) 55%, var(--orbit-3)); color: var(--on-orbit); padding-block: var(--section); }
 .promise h2 { color: var(--on-orbit); max-width: 13ch; }
@@ -281,15 +247,15 @@ main:focus { outline: none; }
 }
 .promise :focus-visible { outline-color: var(--on-orbit); }
 
-/* A compact final invitation, carrying the app's olive and gold identity. */
+/* A compact final invitation on the ebony, with the tea rose for its accents. */
 .coming { padding-block: clamp(48px, 7vw, 96px); }
-.coming-grid { row-gap: var(--space-lg); align-items: center; padding: clamp(24px, 5vw, 64px); border-radius: var(--r-xl); background: radial-gradient(100% 140% at 90% 0%, #53621A, #344009 65%, #283206); color: #F7F5F1; }
+.coming-grid { row-gap: var(--space-lg); align-items: center; padding: clamp(24px, 5vw, 64px); border-radius: var(--r-xl); background: radial-gradient(100% 140% at 90% 0%, #45524A, #2F3A30 65%, #1E261F); color: #F7F5F1; }
 .app-icon { width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 0 0 1px rgba(247,245,241,.3), 0 10px 30px rgba(0,0,0,.2); }
 .coming h2 { color: #F7F5F1; font-size: clamp(2rem, 1.5rem + 2vw, 3.125rem); max-width: 16ch; }
-.coming p { margin-top: var(--space-sm); color: #E1E7C9; font-size: var(--text-body); line-height: 1.55; max-width: 34em; }
+.coming p { margin-top: var(--space-sm); color: #EADBD5; font-size: var(--text-body); line-height: 1.55; max-width: 34em; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-lg); }
-.coming .btn.solid { background: #F7F5F1; border-color: #F7F5F1; color: #283206; }
-.coming .contact-link { color: #F7F5F1; font-size: var(--text-small); text-underline-offset: .25em; text-decoration-color: #D9BC7E; }
+.coming .btn.solid { background: #F7F5F1; border-color: #F7F5F1; color: #1E261F; }
+.coming .contact-link { color: #F7F5F1; font-size: var(--text-small); text-underline-offset: .25em; text-decoration-color: #E7B7AD; }
 .coming :focus-visible { outline-color: #F7F5F1; }
 @media (min-width: 960px) {
   .app-icon { grid-column: 2 / span 2; width: 112px; height: 112px; border-radius: 26px; align-self: center; }
