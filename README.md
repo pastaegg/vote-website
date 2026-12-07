@@ -35,7 +35,18 @@ The legal text originated in the app's canonical legal file (`www/app/i18n/legal
 - `assets/email/`: images the app's emails load (the logo, `vote-icon-144.png`)
 - `scripts/stage-site.mjs`: builds `_site/` with only intended public pages and assets
 
-No cookies, analytics or trackers. One page has JavaScript: the email link
+No cookies, analytics or trackers.
+
+**Turkish.** `tr/` is the homepage in Turkish (`src/home-tr.html`, the
+app's Turkish screens); pages in Turkish get Turkish header and footer. The
+two homepages name each other with `hreflang`. The English homepage has
+one line of JavaScript (`languageScript` in `scripts/security-policy.mjs`,
+pinned there by its exact text and in the page's CSP by its hash): a
+browser whose first language is Turkish goes to `/tr/`, unless the visitor
+chose English (`/?lang=en`, the Turkish page's "English" link). It stores
+nothing and sends nothing.
+
+The only other JavaScript is on the email link
 page (`auth/confirm/`). The app's emails (the app repo's `supabase/templates`)
 link there with the address and a one-time code after `#`, which never
 reaches this server. On a phone it opens the app

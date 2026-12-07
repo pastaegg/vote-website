@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, '_site');
 const files = [
   'index.html', '404.html', 'auth/confirm/index.html', 'child-safety/index.html',
-  'kvkk/index.html', 'acik-riza/index.html',
+  'kvkk/index.html', 'acik-riza/index.html', 'tr/index.html',
   ...['privacy', 'terms', 'support', 'delete-account'].flatMap(p => [`${p}.html`, `${p}/index.html`]),
   '.nojekyll', 'CNAME', 'robots.txt', 'app-ads.txt', 'sitemap.xml', 'site.webmanifest',
   'security.txt', '.well-known/security.txt', 'apple-app-site-association',
@@ -23,7 +23,8 @@ const files = [
   'assets/img/icon-192.png', 'assets/img/icon-512.png', 'assets/img/og.jpg',
   'assets/img/hero-eros.webp', 'assets/img/screen-read.webp', 'assets/img/screen-result.webp',
   'assets/img/screen-two-yeses.webp', 'assets/img/screen-community.webp',
-  'assets/img/screen-couple.webp', 'assets/img/screen-discover.webp'
+  'assets/img/screen-couple.webp', 'assets/img/screen-discover.webp',
+  ...['read', 'result', 'two-yeses', 'community', 'couple', 'discover'].map(n => `assets/img/screen-${n}-tr.webp`)
 ];
 
 // Check every source and parent before copying: following a symlink could
