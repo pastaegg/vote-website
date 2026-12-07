@@ -14,6 +14,26 @@ export const requiredPages = ['index.html', 'tr/index.html', ...['privacy', 'ter
    hash. */
 export const languageScript = "try{var s=sessionStorage;if(/[?&]lang=en(&|$)/.test(location.search))s.setItem('vote-lang','en');if(s.getItem('vote-lang')!=='en'&&/^tr\\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||''))location.replace('/tr'+location.pathname+location.hash)}catch(e){}";
 export const languagePages = ['index.html', ...['privacy', 'terms', 'support', 'delete-account', 'child-safety'].map(p => `${p}/index.html`)];
+export const landingPages = ['index.html', 'tr/index.html'];
+export const landingLanguageScript = languageScript.replace(
+  "location.replace('/tr'+location.pathname+location.hash)",
+  "{var click=new URLSearchParams(location.search).get('twclid');document.documentElement.dataset.voteRedirecting='true';location.replace('/tr'+location.pathname+(click&&/^[\\w-]{1,256}$/.test(click)?'?twclid='+click:'')+location.hash)}"
+);
+export const adMeasurementScript = fs.readFileSync(new URL('../src/ad-measurement.js', import.meta.url), 'utf8').trim();
+// GTM compiles its Custom HTML before injecting it. Pin the runtime script
+// from published version 2 so unrelated inline tags cannot execute.
+const xPixelHash = "'sha256-Qa07WyASSADv6qEtmWU3XCLgeNOxGIKGCcpuy8Wb+Z4='";
+const pixelEndpoints = ['https://analytics.twitter.com', 'https://t.co'].flatMap(
+  origin => ['/i/adsct', '/1/i/adsct'].map(pathname => origin + pathname)
+);
+export const landingSources = {
+  script: `'sha256-${digestScript(adMeasurementScript)}' ${xPixelHash} https://www.googletagmanager.com/gtm.js https://static.ads-twitter.com/uwt.js`,
+  connect: [...pixelEndpoints, ...pixelEndpoints.map(endpoint => endpoint + 'p')].join(' '),
+  image: `'self' ${pixelEndpoints.join(' ')}`
+};
+function digestScript(value) {
+  return crypto.createHash('sha256').update(value).digest('base64');
+}
 export const excludedDirectories = new Set(['.git', 'node_modules', 'src', 'scripts', 'tests', '_site']);
 const site = 'https://votebettertogether.com';
 // Only the two official identity links and the app's two store listings may
@@ -31,7 +51,7 @@ const voidTags = new Set(['meta', 'link', 'img', 'br']);
 const svgTags = new Set(['svg', 'circle', 'defs', 'path', 'radialgradient', 'rect', 'stop']);
 const resources = new Set(['link', 'img', 'script', 'svg']);
 const space = /[\t\n\f\r ]/;
-export const digest = value => crypto.createHash('sha256').update(value).digest('base64');
+export const digest = digestScript;
 export const cssHref = value => `/assets/site.css?v=${crypto.createHash('sha256').update(value).digest('hex').slice(0,16)}`;
 
 function decodeAttribute(value) {
@@ -198,13 +218,21 @@ export function checkSecurityPage(html, file, css) {
 
   const scripts = starts.filter(t => t.name === 'script');
   const isAuth = file === 'auth/confirm/index.html';
-  const isHome = languagePages.includes(file);
-  assert.equal(scripts.length, isAuth || isHome ? 1 : 0, `${file}: permitted script count`);
-  if (isHome) {
+  const hasLanguage = languagePages.includes(file);
+  const isLanding = landingPages.includes(file);
+  assert.equal(scripts.length, Number(isAuth || hasLanguage) + Number(isLanding), `${file}: permitted script count`);
+  if (hasLanguage) {
     assert.equal(scripts[0].attributes.size, 0, `${file}: language script must be plain inline HTML`);
-    assert.equal(scripts[0].text, languageScript, `${file}: only the pinned language script`);
+    assert.equal(scripts[0].text, isLanding ? landingLanguageScript : languageScript, `${file}: only the pinned language script`);
     assert.ok(scripts[0].start >= headStart && scripts[0].rawEnd <= headEnd, `${file}: language script must be in the head`);
     for (const resource of starts.filter(t => resources.has(t.name) && t !== scripts[0])) assert.ok(scripts[0].rawEnd <= resource.start, `${file}: language script precedes resources`);
+  }
+  if (isLanding) {
+    const measurement = scripts.at(-1);
+    assert.equal(measurement.attributes.size, 0, `${file}: measurement script must be plain inline HTML`);
+    assert.equal(measurement.text, adMeasurementScript, `${file}: only the pinned measurement script`);
+    const panel = starts.find(t => t.attributes.get('id') === 'ad-measurement');
+    assert.ok(panel?.attributes.has('hidden') && panel.end < measurement.start, `${file}: measurement choices must precede the loader`);
   }
   if (isAuth) {
     assert.equal(scripts[0].attributes.size, 0, `${file}: auth script must be plain inline HTML`);
@@ -217,8 +245,12 @@ export function checkSecurityPage(html, file, css) {
     ...['default-src', 'script-src-attr', 'style-src-attr', 'object-src', 'frame-src', 'worker-src', 'base-uri', 'form-action'].map(name => [name, "'none'"]),
     ...['style-src', 'font-src', 'img-src', 'manifest-src'].map(name => [name, "'self'"]),
     ['upgrade-insecure-requests', ''],
-    ['script-src', isAuth || isHome ? `'sha256-${digest(scripts[0].text)}'` : "'none'"],
-    ['connect-src', isAuth ? authConnections : "'none'"]
+    ['script-src', [
+      isAuth || hasLanguage ? `'sha256-${digest(scripts[0].text)}'` : '',
+      isLanding ? landingSources.script : ''
+    ].filter(Boolean).join(' ') || "'none'"],
+    ['connect-src', isAuth ? authConnections : isLanding ? landingSources.connect : "'none'"],
+    ['img-src', isLanding ? landingSources.image : "'self'"]
   ]);
   const directives = new Map();
   const csp = policy.attributes.get('content');
