@@ -143,3 +143,13 @@ test('Turkish visitors get the Turkish homepage, and each homepage names the oth
   for (const store of ['https://apps.apple.com/app/id6817733699', 'https://play.google.com/store/apps/details?id=com.ahmettceren.voteclaude.rn']) assert.equal(tr.split(`href="${store}"`).length - 1, 2, store);
   for (const img of [...tr.matchAll(/src="(\/assets\/img\/screen-[^"]+)"/g)].map(m => m[1])) assert.ok(img.endsWith('-tr.webp'), `${img}: Turkish screens on the Turkish page`);
 });
+
+test('photo checks are described as the Privacy Policy describes them: automatic for clear cases, a person otherwise', () => {
+  // The legal texts (Photos; Moderation): a new dating photo stays private until accepted, by a complete
+  // low-risk automatic check (Google Cloud Vision, while on) or by a person. No page may say a person checks every photo.
+  for (const file of ['index.html', 'tr/index.html', 'child-safety/index.html', 'tr/child-safety/index.html']) {
+    const html = read(file);
+    assert.ok(!/checks every new profile photo|checked by a person|classified automatically|bir insan kontrol eder|insanlar bakar|otomatik olarak sınıflandırılmaz/.test(html), `${file}: no claim that a person checks every photo`);
+  }
+  for (const file of ['child-safety/index.html', 'tr/child-safety/index.html']) assert.ok(read(file).includes('Google Cloud Vision'), `${file}: names the automatic check`);
+});
