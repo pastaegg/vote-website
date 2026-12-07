@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Builds votebettertogether.com: static pages, one hash-pinned auth script,
-   no third-party assets or trackers.
+/* Builds votebettertogether.com: static pages, a hash-pinned auth script,
+   and opt-in advertising measurement on the English and Turkish homepages.
 
      node scripts/build.mjs                         rebuild from src/
      node scripts/build.mjs ../vote-bettertogether-rn
@@ -16,7 +16,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { languageScript } from './security-policy.mjs';
+import { adMeasurementScript, landingLanguageScript, landingPages, landingSources, languageScript } from './security-policy.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const appRepo = process.argv[2];
@@ -67,8 +67,8 @@ const cssHref = `/assets/site.css?v=${crypto.createHash('sha256').update(cssByte
 // GitHub Pages does not apply custom response headers from this repository.
 // Put the policies before *any* resource; header-only controls are documented
 // in SECURITY.md rather than represented by ineffective http-equiv tags.
-const policy = (script = "'none'", connect = "'none'") =>
-  `default-src 'none'; script-src ${script}; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src ${connect}; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests`;
+const policy = (script = "'none'", connect = "'none'", image = "'self'") =>
+  `default-src 'none'; script-src ${script}; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; font-src 'self'; img-src ${image}; manifest-src 'self'; connect-src ${connect}; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests`;
 const securityHead = csp => `<meta name="referrer" content="no-referrer">\n<meta http-equiv="Content-Security-Policy" content="${esc(csp).replaceAll('&#39;', "'")}">\n`;
 
 /* Every English page has a Turkish twin under /tr/ (TWINS). Each pair names
@@ -84,14 +84,31 @@ const twinOf = file => {
 };
 const alternates = twin => `<link rel="alternate" hreflang="en" href="${SITE}${twin.en}">\n<link rel="alternate" hreflang="tr" href="${SITE}${twin.tr}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${twin.en}">\n`;
 
+const adChoices = tr => `<section class="wrap" id="ad-measurement" aria-labelledby="ad-measurement-title" hidden>
+  <h2 id="ad-measurement-title">${tr ? 'Reklam ölçümü' : 'Ad measurement'}</h2>
+  <p>${tr ? 'İzin verirsen bu sayfa, X reklamlarımızın siteye ziyaret getirip getirmediğini ölçmek için Google Tag Manager ve X Pixel kullanır.' : 'If you allow it, this page uses Google Tag Manager and X Pixel to measure whether our X ads bring visitors to this site.'} <a href="${tr ? '/tr/privacy/#bu-web-sitesi' : '/privacy/#this-website'}">${tr ? 'Gizlilik ayrıntıları' : 'Privacy details'}</a></p>
+  <button type="button" data-ad-allow>${tr ? 'İzin ver' : 'Allow'}</button>
+  <button type="button" data-ad-decline>${tr ? 'İzin verme' : 'Decline'}</button>
+  <p role="status" data-allowed="${tr ? 'Reklam ölçümüne izin verdin.' : 'You allowed ad measurement.'}" data-declined="${tr ? 'Reklam ölçümü kapalı.' : 'Ad measurement is off.'}"></p>
+</section>
+<script>${adMeasurementScript}</script>`;
+
 function layout({ file, title, description, current = '', body, head = '', csp = policy(), lang = 'en' }) {
   const tr = lang === 'tr';
+  const landing = landingPages.includes(file);
   const home = tr ? '/tr/' : '/';
   const twin = twinOf(file);
+  const scripts = [];
   if (twin) {
-    if (!tr) { csp = policy(`'sha256-${digest(languageScript)}'`); head = `<script>${languageScript}</script>\n${head}`; }
+    if (!tr) {
+      const script = landing ? landingLanguageScript : languageScript;
+      scripts.push(`'sha256-${digest(script)}'`);
+      head = `<script>${script}</script>\n${head}`;
+    }
     head += alternates(twin);
   }
+  if (landing) csp = policy([...scripts, landingSources.script].join(' '), landingSources.connect, landingSources.image);
+  else if (scripts.length) csp = policy(scripts.join(' '));
   // The other language: an English page's Turkish twin; a Turkish page's English one, chosen (?lang=en).
   const other = tr ? `${twin ? twin.en : '/'}?lang=en` : twin ? twin.tr : '/tr/';
   const url = SITE + '/' + file.replace(/index\.html$/, '');
@@ -152,7 +169,7 @@ ${tr ? `      ${link('/tr/#how', 'Nasıl çalışır', 'hide-sm')}
 <main id="main" tabindex="-1">
 ${body}
 </main>
-<footer class="foot">
+${landing ? adChoices(tr) + '\n' : ''}<footer class="foot">
   <div class="wrap">
 ${tr ? `    <div class="foot-identity" id="about" itemscope itemtype="https://schema.org/Organization"><p>© ${YEAR} <span itemprop="name">${NAME}</span>. Tüm hakları saklıdır.</p><p>Toronto’da, <span itemprop="alternateName">CRN Studio</span> adıyla faaliyet gösteren <span itemprop="legalName">1001062572 Ontario Inc.</span> tarafından yapılmıştır.</p><a href="mailto:${EMAIL}" itemprop="email">${EMAIL}</a></div>
     <nav aria-label="Alt menü">
@@ -227,7 +244,7 @@ const WEB = {
   ],
   privacyOutro: [
     ['Türkiye: KVKK', '<p lang="tr">Türkiye’deki kişiler için <a href="/kvkk/">KVKK Aydınlatma Metni</a> ve <a href="/acik-riza/">Açık Rıza Metni</a> Türkçe ve bağlayıcıdır.</p>'],
-    ['This website', '<p>votebettertogether.com sets no cookies and uses no analytics, ads or trackers. If your browser is set to Turkish and you choose English, the site remembers that choice in that browser tab only (session storage) and never sends it anywhere. It is hosted on GitHub Pages, which may keep technical logs such as IP addresses to keep the service secure.</p>']
+    ['This website', '<p>If you allow ad measurement on the homepage, Google Tag Manager loads X Pixel to measure visits from our X ads. X can receive the page URL, the X ad click ID when present, and browser and network information, and may use cookies for attribution. Your choice is stored in this browser. You can change it in <a href="/#ad-measurement">Ad measurement</a> on the homepage.</p><p>If your browser is set to Turkish and you choose English, the site remembers that choice in that browser tab only (session storage). The site is hosted on GitHub Pages, which may keep technical logs such as IP addresses to keep the service secure.</p>']
   ],
   termsOutro: [
     ['Privacy', '<p>How Vote handles your information is described in the <a href="/privacy/">Privacy Policy</a>.</p>'],
@@ -342,7 +359,7 @@ const WEB_TR = {
   ],
   privacyOutro: [
     ['Türkiye: KVKK', '<p>Türkiye’deki kişiler için <a href="/kvkk/">KVKK Aydınlatma Metni</a> ve <a href="/acik-riza/">Açık Rıza Metni</a> Türkçe ve bağlayıcıdır.</p>'],
-    ['Bu web sitesi', '<p>votebettertogether.com çerez kullanmaz; analiz, reklam ya da izleme aracı kullanmaz. Tarayıcın Türkçeyken İngilizceyi seçersen site bu tercihi yalnızca o tarayıcı sekmesinde (oturum depolaması) hatırlar ve hiçbir yere göndermez. Site GitHub Pages’te barındırılır; GitHub, hizmeti güvende tutmak için IP adresi gibi teknik kayıtlar tutabilir.</p>']
+    ['Bu web sitesi', '<p>Ana sayfada reklam ölçümüne izin verirsen Google Tag Manager, X reklamlarımızdan gelen ziyaretleri ölçmek için X Pixel’i yükler. X, sayfanın adresini, varsa X reklam tıklama kimliğini ve tarayıcı ile ağ bilgilerini alabilir. Ziyareti reklamla ilişkilendirmek için çerez kullanabilir. Tercihin bu tarayıcıda saklanır. Ana sayfadaki <a href="/tr/#ad-measurement">Reklam ölçümü</a> bölümünden tercihini değiştirebilirsin.</p><p>Tarayıcın Türkçeyken İngilizceyi seçersen site bu tercihi yalnızca o tarayıcı sekmesinde (oturum depolaması) hatırlar. Site GitHub Pages’te barındırılır. GitHub, hizmeti güvende tutmak için IP adresi gibi teknik kayıtlar tutabilir.</p>']
   ],
   termsOutro: [
     ['Gizlilik', '<p>Bilgilerini nasıl işlediğimizi <a href="/tr/privacy/">Gizlilik Politikası</a> anlatır.</p>'],

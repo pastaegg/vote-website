@@ -12,14 +12,16 @@ flooding the service or accessing other people's accounts.
 ## Controls in the published pages
 
 - All 11 HTML entry points, including aliases and the custom 404, apply CSP
-  before resources load. Normal pages allow no JavaScript, network API calls,
-  forms, workers or embedded content. Images, CSS, fonts and the manifest
-  come from this origin only. No `unsafe-inline` or `unsafe-eval`.
+  before resources load. CSP disables forms, workers, embedded content,
+  `unsafe-inline` and `unsafe-eval` across the site.
 - No-referrer policy precedes resources. The CSS is checked with SHA-256
   Subresource Integrity. Inline styles were moved into the local stylesheet.
 - English pages with a Turkish twin permit exactly one inline script, the
   language line that sends Turkish browsers to `/tr/…`, by its exact text and
-  SHA-256 hash. Turkish pages permit none.
+  SHA-256 hash. The English and Turkish homepages also permit a hash-pinned
+  consent-gated Google Tag Manager loader and the X Pixel for visit measurement.
+  Only those pages allow the GTM and X script paths and the X event endpoints.
+  Check the compiled Custom HTML script hash when publishing a new GTM version.
 - The email page permits exactly one inline script by its exact SHA-256 hash.
   Its only allowed API destinations are the fixed Auth verify and logout paths.
   Translations are escaped for safe inclusion in an HTML script element.

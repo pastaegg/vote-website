@@ -25,14 +25,13 @@ test('current generated entry points pass the structural policy checks', () => {
   for (const file of requiredPages) checkSecurityPage(fs.readFileSync(path.join(root, file), 'utf8'), file, actualCss);
 });
 test('English pages with a Turkish twin allow only the pinned language script, hash-pinned in their CSP', () => {
-  checkSecurityPage(home, 'index.html', css);
   checkSecurityPage(home, 'privacy/index.html', css);
   reject(home, /permitted script count/, 'tr/privacy/index.html');
-  reject(normal, /permitted script count/, 'index.html');
+  reject(normal, /permitted script count/, 'privacy/index.html');
   const altered = languageScript.replace("'/tr'", "'https://attacker.invalid'");
-  reject(home.replace(languageScript, altered), /pinned language script/, 'index.html');
+  reject(home.replace(languageScript, altered), /pinned language script/, 'privacy/index.html');
   reject(home, /permitted script count/, normalFile);
-  reject(home.replace(`'sha256-${digest(languageScript)}'`, "'unsafe-inline'"), /script-src/, 'index.html');
+  reject(home.replace(`'sha256-${digest(languageScript)}'`, "'unsafe-inline'"), /script-src/, 'privacy/index.html');
 });
 test('canonical normal and auth fixtures pass', () => {
   checkSecurityPage(normal, normalFile, css); checkSecurityPage(auth, authFile, css);
@@ -121,10 +120,10 @@ test('meta refresh is limited to the fixed internal aliases', () => {
 test('recursive discovery includes new HTML and excludes source/tool/build directories', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vote-policy-'));
   try {
-    for (const file of ['index.html', 'new/nested/EXTRA.HTML', 'new/legacy.htm', 'new/src/page.html', 'src/home.html', 'scripts/debug.html', 'tests/fixture.html', '_site/index.html']) {
-      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), file === 'index.html' ? home : normal);
+    for (const file of ['kvkk/index.html', 'new/nested/EXTRA.HTML', 'new/legacy.htm', 'new/src/page.html', 'src/home.html', 'scripts/debug.html', 'tests/fixture.html', '_site/index.html']) {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), normal);
     }
-    assert.deepEqual(discoverPages(root), ['index.html', 'new/legacy.htm', 'new/nested/EXTRA.HTML', 'new/src/page.html']);
+    assert.deepEqual(discoverPages(root), ['kvkk/index.html', 'new/legacy.htm', 'new/nested/EXTRA.HTML', 'new/src/page.html']);
     fs.writeFileSync(path.join(root, 'new/nested/EXTRA.HTML'), '<html><head></head><body>Unprotected</body></html>');
     for (const file of discoverPages(root)) {
       if (file !== 'new/nested/EXTRA.HTML') checkSecurityPage(fs.readFileSync(path.join(root, file), 'utf8'), file, css);
