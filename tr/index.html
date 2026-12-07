@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GftCHKARwos7pVDr8h7UNHjNIJ6zC6fMWsCuZQinlDU=' 'sha256-Qa07WyASSADv6qEtmWU3XCLgeNOxGIKGCcpuy8Wb+Z4=' https://www.googletagmanager.com/gtm.js https://static.ads-twitter.com/uwt.js; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; font-src 'self'; img-src 'self' https://analytics.twitter.com/i/adsct https://analytics.twitter.com/1/i/adsct https://t.co/i/adsct https://t.co/1/i/adsct; manifest-src 'self'; connect-src https://analytics.twitter.com/i/adsct https://analytics.twitter.com/1/i/adsct https://t.co/i/adsct https://t.co/1/i/adsct https://analytics.twitter.com/i/adsctp https://analytics.twitter.com/1/i/adsctp https://t.co/i/adsctp https://t.co/1/i/adsctp; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <link rel="alternate" hreflang="en" href="https://votebettertogether.com/">
 <link rel="alternate" hreflang="tr" href="https://votebettertogether.com/tr/">
 <link rel="alternate" hreflang="x-default" href="https://votebettertogether.com/">
@@ -154,6 +154,71 @@
 </section>
 
 </main>
+<section class="wrap" id="ad-measurement" aria-labelledby="ad-measurement-title" hidden>
+  <h2 id="ad-measurement-title">Reklam ölçümü</h2>
+  <p>İzin verirsen bu sayfa, X reklamlarımızın siteye ziyaret getirip getirmediğini ölçmek için Google Tag Manager ve X Pixel kullanır. <a href="/tr/privacy/#bu-web-sitesi">Gizlilik ayrıntıları</a></p>
+  <button type="button" data-ad-allow>İzin ver</button>
+  <button type="button" data-ad-decline>İzin verme</button>
+  <p role="status" data-allowed="Reklam ölçümüne izin verdin." data-declined="Reklam ölçümü kapalı."></p>
+</section>
+<script>(() => {
+  const panel = document.getElementById('ad-measurement');
+  const allow = panel.querySelector('[data-ad-allow]');
+  const decline = panel.querySelector('[data-ad-decline]');
+  const status = panel.querySelector('[role="status"]');
+  const key = 'vote-ad-measurement';
+  let choice;
+  let loaded = false;
+
+  try { choice = localStorage.getItem(key); } catch {}
+
+  function update() {
+    allow.disabled = choice === 'allowed';
+    decline.disabled = choice === 'declined';
+    status.textContent = choice === 'allowed' ? status.dataset.allowed
+      : choice === 'declined' ? status.dataset.declined : '';
+  }
+
+  function loadContainer() {
+    if (loaded || document.documentElement.dataset.voteRedirecting ||
+        location.protocol !== 'https:' || window.top !== window.self) return;
+    // Do not hand unexpected URL parameters or fragments to advertising scripts.
+    const allowedParams = /^(lang|twclid|utm_(source|medium|campaign|term|content|id))$/;
+    const allowedHashes = ['', '#main', '#how', '#more', '#safety', '#about', '#ad-measurement'];
+    if (!allowedHashes.includes(location.hash)) return;
+    for (const [name, value] of new URLSearchParams(location.search)) {
+      if (!allowedParams.test(name) || !/^[\w .~+-]{1,256}$/.test(value)) return;
+    }
+
+    loaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TR3Z7MFN';
+    document.head.append(script);
+  }
+
+  function setChoice(value) {
+    choice = value;
+    try { localStorage.setItem(key, value); } catch {}
+    update();
+    if (value === 'allowed') loadContainer();
+    else if (loaded) location.reload();
+  }
+
+  allow.addEventListener('click', () => setChoice('allowed'));
+  decline.addEventListener('click', () => setChoice('declined'));
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    choice = event.newValue;
+    update();
+    if (choice !== 'allowed' && loaded) location.reload();
+  });
+  update();
+  panel.hidden = false;
+  if (choice === 'allowed') loadContainer();
+})();</script>
 <footer class="foot">
   <div class="wrap">
     <div class="foot-identity" id="about" itemscope itemtype="https://schema.org/Organization"><p>© 2026 <span itemprop="name">Vote: Better Together</span>. Tüm hakları saklıdır.</p><p>Toronto’da, <span itemprop="alternateName">CRN Studio</span> adıyla faaliyet gösteren <span itemprop="legalName">1001062572 Ontario Inc.</span> tarafından yapılmıştır.</p><a href="mailto:support@votebettertogether.com" itemprop="email">support@votebettertogether.com</a></div>
