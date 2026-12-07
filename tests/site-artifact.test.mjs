@@ -10,7 +10,7 @@ const script = fs.readFileSync(new URL('../scripts/stage-site.mjs', import.meta.
 // copy implementation. Forbidden files exercise the publication boundary.
 const publicFiles = [
   'index.html', '404.html', 'auth/confirm/index.html', 'child-safety/index.html',
-  'kvkk/index.html', 'acik-riza/index.html',
+  'kvkk/index.html', 'acik-riza/index.html', 'tr/index.html',
   ...['privacy', 'terms', 'support', 'delete-account'].flatMap(p => [`${p}.html`, `${p}/index.html`]),
   '.nojekyll', 'CNAME', 'robots.txt', 'app-ads.txt', 'sitemap.xml', 'site.webmanifest',
   'security.txt', '.well-known/security.txt', 'apple-app-site-association',
@@ -23,7 +23,8 @@ const publicFiles = [
   'assets/img/icon-192.png', 'assets/img/icon-512.png', 'assets/img/og.jpg',
   'assets/img/hero-eros.webp', 'assets/img/screen-read.webp', 'assets/img/screen-result.webp',
   'assets/img/screen-two-yeses.webp', 'assets/img/screen-community.webp',
-  'assets/img/screen-couple.webp', 'assets/img/screen-discover.webp'
+  'assets/img/screen-couple.webp', 'assets/img/screen-discover.webp',
+  ...['read', 'result', 'two-yeses', 'community', 'couple', 'discover'].map(n => `assets/img/screen-${n}-tr.webp`)
 ];
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vote-artifact-'));

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkSecurityPage, cssHref, digest, discoverPages, requiredPages } from '../scripts/security-policy.mjs';
+import { checkSecurityPage, cssHref, digest, discoverPages, languageScript, requiredPages } from '../scripts/security-policy.mjs';
 
 const css = 'body { color: white; }';
 const authScript = 'window.example = true;';
@@ -13,19 +13,30 @@ const csp = auth => `<meta http-equiv="Content-Security-Policy" content="${polic
 const stylesheet = `<link rel="stylesheet" href="${cssHref(css)}" integrity="sha256-${digest(css)}" crossorigin="anonymous">`;
 const page = (auth = false) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">${csp(auth)}<title>Test</title>${auth ? `<meta name="robots" content="noindex, nofollow, noarchive"><script>${authScript}</script>` : ''}${stylesheet}</head><body><main data-vote-email-link><a href="/support/">Support</a></main></body></html>`;
 const normal = page(), auth = page(true), authFile = 'auth/confirm/index.html';
+// A page with no script; the homepage is the one other page with a script (the pinned language line).
+const normalFile = 'support/index.html';
+const home = normal.replace(policy(), policy().replace("script-src 'none'", `script-src 'sha256-${digest(languageScript)}'`)).replace('<title>Test</title>', `<title>Test</title><script>${languageScript}</script>`);
 const inject = markup => normal.replace('</main>', `${markup}</main>`);
-const reject = (html, pattern, file = 'index.html', sheet = css) => assert.throws(() => checkSecurityPage(html, file, sheet), pattern);
+const reject = (html, pattern, file = normalFile, sheet = css) => assert.throws(() => checkSecurityPage(html, file, sheet), pattern);
 
 test('current generated entry points pass the structural policy checks', () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const actualCss = fs.readFileSync(path.join(root, 'assets/site.css'));
   for (const file of requiredPages) checkSecurityPage(fs.readFileSync(path.join(root, file), 'utf8'), file, actualCss);
 });
+test('the homepage allows only the pinned language script, hash-pinned in its CSP', () => {
+  checkSecurityPage(home, 'index.html', css);
+  reject(normal, /permitted script count/, 'index.html');
+  const altered = languageScript.replace("'/tr/'", "'https://attacker.invalid/'");
+  reject(home.replace(languageScript, altered), /pinned language script/, 'index.html');
+  reject(home, /permitted script count/, normalFile);
+  reject(home.replace(`'sha256-${digest(languageScript)}'`, "'unsafe-inline'"), /script-src/, 'index.html');
+});
 test('canonical normal and auth fixtures pass', () => {
-  checkSecurityPage(normal, 'index.html', css); checkSecurityPage(auth, authFile, css);
+  checkSecurityPage(normal, normalFile, css); checkSecurityPage(auth, authFile, css);
 });
 test('case-insensitive HTML attributes and harmless unquoted values remain readable', () => {
-  checkSecurityPage(normal.replace('<html lang="en">', '<HTML LANG=en>').replace('</html>', '</HTML>').replace('http-equiv="Content-Security-Policy"', "HTTP-EQUIV='content-security-policy'"), 'index.html', css);
+  checkSecurityPage(normal.replace('<html lang="en">', '<HTML LANG=en>').replace('</html>', '</HTML>').replace('http-equiv="Content-Security-Policy"', "HTTP-EQUIV='content-security-policy'"), normalFile, css);
 });
 for (const [name, markup] of [
   ['attributed module script', '<script type="module" src="/injected.js"></script>'],
@@ -60,7 +71,7 @@ test('non-whitespace before the head is rejected', () => reject(normal.replace('
 test('text hidden before a comment cannot force the browser out of head', () => reject(normal.replace(csp(false), `unexpected<!-- comment -->${csp(false)}`), /unexpected text/));
 test('direct resource child of html is rejected', () => reject(normal.replace('<head>', '<img src="/image.png"><head>'), /only head and body/));
 test('rejects stylesheet integrity mismatch and missing integrity', () => {
-  reject(normal, /versioned stylesheet/, 'index.html', css + 'changed');
+  reject(normal, /versioned stylesheet/, normalFile, css + 'changed');
   reject(normal.replace(/ integrity="sha256-[^"]+"/, ' integrity="sha256-invalid"'), /stylesheet integrity/);
   reject(normal.replace(/ integrity="[^"]+"/, ''), /stylesheet integrity/);
 });
@@ -74,11 +85,11 @@ test('auth script privileges do not follow a copied page to another route', () =
 test('ambiguous raw script closing syntax cannot hide later HTML elements', () => reject(auth.replace('</script>', '</script unexpected><script>bad()</script>'), /ambiguous script closing tag/, authFile));
 test('HTML comment escaping inside scripts must not change tokenizer boundaries', () => reject(auth.replace(authScript, '<!--<script>bad()</script>'), /ambiguous script raw-text escaping/, authFile));
 test('text before a doctype cannot make the browser enter the body first', () => reject('unexpected' + normal, /doctype must precede/));
-test('boolean attributes can precede other attributes safely', () => checkSecurityPage(inject('<button hidden type=button>Button</button>'), 'index.html', css));
+test('boolean attributes can precede other attributes safely', () => checkSecurityPage(inject('<button hidden type=button>Button</button>'), normalFile, css));
 for (const url of ['https://www.linkedin.com/company/vote-better-together/']) {
   test(`allows official identity navigation: ${url}`, () => {
-    checkSecurityPage(inject(`<a href="${url}" rel="noopener noreferrer">LinkedIn</a>`), 'index.html', css);
-    checkSecurityPage(inject(`<a href="${url}" rel="noreferrer noopener" target="_blank">LinkedIn</a>`), 'index.html', css);
+    checkSecurityPage(inject(`<a href="${url}" rel="noopener noreferrer">LinkedIn</a>`), normalFile, css);
+    checkSecurityPage(inject(`<a href="${url}" rel="noreferrer noopener" target="_blank">LinkedIn</a>`), normalFile, css);
     reject(inject(`<a href="${url}">LinkedIn</a>`), /external link protection/);
     reject(inject(`<a href="${url}" rel="noopener">LinkedIn</a>`), /external link protection/);
     reject(inject(`<a href="${url}" rel="noopener noreferrer" target="unsafe">LinkedIn</a>`), /unsupported external target/);
@@ -88,7 +99,7 @@ for (const url of ['https://www.linkedin.com/company/vote-better-together/']) {
 }
 for (const url of ['https://apps.apple.com/app/id6817733699', 'https://play.google.com/store/apps/details?id=com.ahmettceren.voteclaude.rn']) {
   test(`allows the official store listing: ${url}`, () => {
-    checkSecurityPage(inject(`<a href="${url}" rel="noopener noreferrer">Store</a>`), 'index.html', css);
+    checkSecurityPage(inject(`<a href="${url}" rel="noopener noreferrer">Store</a>`), normalFile, css);
     reject(inject(`<a href="${url}">Store</a>`), /external link protection/);
     reject(inject(`<img src="${url}">`), /this HTTPS origin/);
   });
@@ -109,7 +120,7 @@ test('recursive discovery includes new HTML and excludes source/tool/build direc
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vote-policy-'));
   try {
     for (const file of ['index.html', 'new/nested/EXTRA.HTML', 'new/legacy.htm', 'new/src/page.html', 'src/home.html', 'scripts/debug.html', 'tests/fixture.html', '_site/index.html']) {
-      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), normal);
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), file === 'index.html' ? home : normal);
     }
     assert.deepEqual(discoverPages(root), ['index.html', 'new/legacy.htm', 'new/nested/EXTRA.HTML', 'new/src/page.html']);
     fs.writeFileSync(path.join(root, 'new/nested/EXTRA.HTML'), '<html><head></head><body>Unprotected</body></html>');

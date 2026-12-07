@@ -16,6 +16,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { languageScript } from './security-policy.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const appRepo = process.argv[2];
@@ -66,9 +67,15 @@ const policy = (script = "'none'", connect = "'none'") =>
   `default-src 'none'; script-src ${script}; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src ${connect}; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests`;
 const securityHead = csp => `<meta name="referrer" content="no-referrer">\n<meta http-equiv="Content-Security-Policy" content="${esc(csp).replaceAll('&#39;', "'")}">\n`;
 
+/* The two homepages name each other (hreflang); Turkish visitors are sent to
+   /tr/ by the English homepage's one pinned line (languageScript). */
+const ALTERNATES = `<link rel="alternate" hreflang="en" href="${SITE}/">\n<link rel="alternate" hreflang="tr" href="${SITE}/tr/">\n<link rel="alternate" hreflang="x-default" href="${SITE}/">\n`;
+
 function layout({ file, title, description, current = '', body, head = '', csp = policy(), lang = 'en' }) {
+  const tr = lang === 'tr';
+  const home = tr ? '/tr/' : '/';
   const url = SITE + '/' + file.replace(/index\.html$/, '');
-  const fullTitle = title ? `${title} · ${NAME}` : `${NAME} · People help people find people`;
+  const fullTitle = title ? `${title} · ${NAME}` : tr ? `${NAME} · Aşkın gözü kördür, topluluğun değil` : `${NAME} · People help people find people`;
   const link = (href, label, cls = '') =>
     `<a href="${href}"${cls ? ` class="${cls}"` : ''}${current === href ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html>
@@ -105,15 +112,20 @@ ${securityHead(csp)}${head}<meta name="viewport" content="width=device-width, in
 <link rel="stylesheet" href="${cssHref}" integrity="${cssIntegrity}" crossorigin="anonymous">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">${tr ? 'İçeriğe geç' : 'Skip to content'}</a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="${NAME}, home">${MARK}<span>Vote<small>Better Together</small></span></a>
-    <nav class="nav" aria-label="Main">
-      ${link('/#how', 'How it works', 'hide-sm')}
+    <a class="brand" href="${home}" aria-label="${NAME}, ${tr ? 'ana sayfa' : 'home'}">${MARK}<span>Vote<small>Better Together</small></span></a>
+    <nav class="nav" aria-label="${tr ? 'Ana menü' : 'Main'}">
+${tr ? `      ${link('/tr/#how', 'Nasıl çalışır', 'hide-sm')}
+      ${link('/kvkk/', 'KVKK')}
+      ${link('/privacy/', 'Gizlilik', 'hide-sm')}
+      ${link('/support/', 'Destek')}
+      <a href="/?lang=en" lang="en" hreflang="en">English</a>` : `      ${link('/#how', 'How it works', 'hide-sm')}
       ${link('/privacy/', 'Privacy')}
-      ${link('/terms/', 'Terms')}
+      ${link('/terms/', 'Terms', 'hide-sm')}
       ${link('/support/', 'Support')}
+      <a href="/tr/" lang="tr" hreflang="tr">Türkçe</a>`}
     </nav>
   </div>
 </header>
@@ -122,7 +134,21 @@ ${body}
 </main>
 <footer class="foot">
   <div class="wrap">
-    <div class="foot-identity" id="about" itemscope itemtype="https://schema.org/Organization"><p>© ${YEAR} <span itemprop="name">${NAME}</span>. All rights reserved.</p><p>Made in Toronto by <span itemprop="legalName">1001062572 Ontario Inc.</span>, operating as <span itemprop="alternateName">CRN Studio</span>.</p><a href="mailto:${EMAIL}" itemprop="email">${EMAIL}</a></div>
+${tr ? `    <div class="foot-identity" id="about" itemscope itemtype="https://schema.org/Organization"><p>© ${YEAR} <span itemprop="name">${NAME}</span>. Tüm hakları saklıdır.</p><p>Toronto’da, <span itemprop="alternateName">CRN Studio</span> adıyla faaliyet gösteren <span itemprop="legalName">1001062572 Ontario Inc.</span> tarafından yapılmıştır.</p><a href="mailto:${EMAIL}" itemprop="email">${EMAIL}</a></div>
+    <nav aria-label="Alt menü">
+      <a href="/tr/">Ana sayfa</a>
+      <a href="/tr/#about">Hakkımızda</a>
+      <a href="/kvkk/">KVKK Aydınlatma Metni</a>
+      <a href="/acik-riza/">Açık Rıza Metni</a>
+      <a href="/privacy/" lang="en">Privacy Policy</a>
+      <a href="/terms/" lang="en">Terms of Use</a>
+      <a href="/support/" lang="en">Support</a>
+      <a href="/child-safety/" lang="en">Child safety</a>
+      <a href="/delete-account/" lang="en">Delete your account</a>
+    </nav>
+    <nav class="foot-social" aria-label="LinkedIn">
+      <a href="https://www.linkedin.com/company/vote-better-together/" rel="noopener noreferrer">LinkedIn</a>
+    </nav>` : `    <div class="foot-identity" id="about" itemscope itemtype="https://schema.org/Organization"><p>© ${YEAR} <span itemprop="name">${NAME}</span>. All rights reserved.</p><p>Made in Toronto by <span itemprop="legalName">1001062572 Ontario Inc.</span>, operating as <span itemprop="alternateName">CRN Studio</span>.</p><a href="mailto:${EMAIL}" itemprop="email">${EMAIL}</a></div>
     <nav aria-label="Footer">
       <a href="/">Home</a>
       <a href="/#about">About</a>
@@ -135,7 +161,7 @@ ${body}
     </nav>
     <nav class="foot-social" aria-label="LinkedIn">
       <a href="https://www.linkedin.com/company/vote-better-together/" rel="noopener noreferrer">Company LinkedIn</a>
-    </nav>
+    </nav>`}
   </div>
 </footer>
 </body>
@@ -193,9 +219,18 @@ const pages = {};
 
 pages['index.html'] = layout({
   file: 'index.html',
-  head: '<meta name="google-site-verification" content="QsnZOQgOm-0g0jdixJW8R7ctzlFytoEGCBxh9Opx0Fk">',
+  csp: policy(`'sha256-${digest(languageScript)}'`),
+  head: `<script>${languageScript}</script>\n<meta name="google-site-verification" content="QsnZOQgOm-0g0jdixJW8R7ctzlFytoEGCBxh9Opx0Fk">\n${ALTERNATES}`,
   description: 'Vote: Better Together is a Toronto-based social dating startup. Meet people, vote on potential couples, and connect only when both people choose to.',
   body: read('home.html').replaceAll('{{MARK}}', MARK)
+});
+
+pages['tr/index.html'] = layout({
+  file: 'tr/index.html',
+  lang: 'tr',
+  head: ALTERNATES,
+  description: 'Vote: Better Together, Toronto merkezli bir tanışma uygulaması. Topluluk çiftleri okur, yakışan iki kişi tanıştırılır; sohbet ancak ikisi de evet derse açılır.',
+  body: read('home-tr.html').replaceAll('{{MARK}}', MARK)
 });
 
 pages['privacy/index.html'] = docPage({
@@ -311,7 +346,7 @@ pages['acik-riza/index.html'] = docPage({
 /* The page Vote's sign-up and password-reset emails link to (the app
    repo's supabase/templates): it hands the link to the app, or confirms a
    sign-up here on a computer (src/email-link.js, words in
-   src/email-link.json). The site's one script: inline, pinned by its hash
+   src/email-link.json). The email page's script: inline, pinned by its hash
    in a Content-Security-Policy that lets it talk only to Vote's sign-in
    service (Supabase Auth). Not indexed; the app repo's deploy checks it is
    published before the emails point here (data-vote-email-link). */
@@ -356,7 +391,7 @@ for (const [file, html] of Object.entries(pages)) {
   fs.writeFileSync(out, html);
 }
 
-const urls = ['', 'privacy/', 'terms/', 'support/', 'delete-account/', 'child-safety/', 'kvkk/', 'acik-riza/'];
+const urls = ['', 'tr/', 'privacy/', 'terms/', 'support/', 'delete-account/', 'child-safety/', 'kvkk/', 'acik-riza/'];
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}

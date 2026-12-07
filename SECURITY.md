@@ -17,6 +17,8 @@ flooding the service or accessing other people's accounts.
   come from this origin only. No `unsafe-inline` or `unsafe-eval`.
 - No-referrer policy precedes resources. The CSS is checked with SHA-256
   Subresource Integrity. Inline styles were moved into the local stylesheet.
+- The English homepage permits exactly one inline script, the language line
+  that sends Turkish browsers to `/tr/`, by its exact text and SHA-256 hash.
 - The email page permits exactly one inline script by its exact SHA-256 hash.
   Its only allowed API destinations are the fixed Auth verify and logout paths.
   Translations are escaped for safe inclusion in an HTML script element.

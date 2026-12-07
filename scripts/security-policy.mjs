@@ -5,7 +5,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const requiredPages = ['index.html', '404.html', 'auth/confirm/index.html', 'child-safety/index.html', ...['privacy', 'terms', 'support', 'delete-account'].flatMap(p => [`${p}.html`, `${p}/index.html`])];
+export const requiredPages = ['index.html', 'tr/index.html', '404.html', 'auth/confirm/index.html', 'child-safety/index.html', ...['privacy', 'terms', 'support', 'delete-account'].flatMap(p => [`${p}.html`, `${p}/index.html`])];
+/* The English homepage's one line: a visitor whose browser's first language
+   is Turkish goes to the Turkish homepage, unless they chose English
+   (/?lang=en, the Turkish page's "English" link). No storage, no network.
+   Pinned here by its exact text and in the page's CSP by its hash. */
+export const languageScript = "if(!/[?&]lang=en(&|$)/.test(location.search)&&/^tr\\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||''))location.replace('/tr/'+location.hash)";
 export const excludedDirectories = new Set(['.git', 'node_modules', 'src', 'scripts', 'tests', '_site']);
 const site = 'https://votebettertogether.com';
 // Only the two official identity links and the app's two store listings may
@@ -190,7 +195,14 @@ export function checkSecurityPage(html, file, css) {
 
   const scripts = starts.filter(t => t.name === 'script');
   const isAuth = file === 'auth/confirm/index.html';
-  assert.equal(scripts.length, isAuth ? 1 : 0, `${file}: permitted script count`);
+  const isHome = file === 'index.html';
+  assert.equal(scripts.length, isAuth || isHome ? 1 : 0, `${file}: permitted script count`);
+  if (isHome) {
+    assert.equal(scripts[0].attributes.size, 0, `${file}: language script must be plain inline HTML`);
+    assert.equal(scripts[0].text, languageScript, `${file}: only the pinned language script`);
+    assert.ok(scripts[0].start >= headStart && scripts[0].rawEnd <= headEnd, `${file}: language script must be in the head`);
+    for (const resource of starts.filter(t => resources.has(t.name) && t !== scripts[0])) assert.ok(scripts[0].rawEnd <= resource.start, `${file}: language script precedes resources`);
+  }
   if (isAuth) {
     assert.equal(scripts[0].attributes.size, 0, `${file}: auth script must be plain inline HTML`);
     assert.ok(scripts[0].start >= headStart && scripts[0].rawEnd <= headEnd, `${file}: auth script must be in the head`);
@@ -202,7 +214,7 @@ export function checkSecurityPage(html, file, css) {
     ...['default-src', 'script-src-attr', 'style-src-attr', 'object-src', 'frame-src', 'worker-src', 'base-uri', 'form-action'].map(name => [name, "'none'"]),
     ...['style-src', 'font-src', 'img-src', 'manifest-src'].map(name => [name, "'self'"]),
     ['upgrade-insecure-requests', ''],
-    ['script-src', isAuth ? `'sha256-${digest(scripts[0].text)}'` : "'none'"],
+    ['script-src', isAuth || isHome ? `'sha256-${digest(scripts[0].text)}'` : "'none'"],
     ['connect-src', isAuth ? authConnections : "'none'"]
   ]);
   const directives = new Map();
