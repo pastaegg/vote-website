@@ -35,7 +35,8 @@ The legal text originated in the app's canonical legal file (`www/app/i18n/legal
 - `assets/email/`: images the app's emails load (the logo, `vote-icon-144.png`)
 - `scripts/stage-site.mjs`: builds `_site/` with only intended public pages and assets
 
-No cookies, analytics or trackers.
+The English and Turkish homepages offer optional X Ads visit measurement
+through Google Tag Manager. Visitors can change their choice on either homepage.
 
 **Turkish.** Every English page has a Turkish twin under `/tr/`: the
 homepage (`src/home-tr.html`, the app's Turkish screens), and the Privacy
@@ -55,7 +56,7 @@ the Turkish twin, unless the visitor chose English (`?lang=en`, the Turkish
 pages' "English" link), which that browser tab remembers in session
 storage. It sends nothing.
 
-The only other JavaScript is on the email link
+The email link
 page (`auth/confirm/`). The app's emails (the app repo's `supabase/templates`)
 link there with the address and a one-time code after `#`, which never
 reaches this server. On a phone it opens the app
@@ -78,8 +79,8 @@ node --test tests/*.test.mjs
 ```
 
 Every generated page has a restrictive CSP and no-referrer policy before
-resources load. The only executable script is hash-pinned on `/auth/confirm/`;
-its credentials must be in `#`, and its requests are limited to fixed Auth
+resources load. The script on `/auth/confirm/` is hash-pinned, its credentials
+must be in `#`, and its requests are limited to fixed Auth
 paths. See [SECURITY.md](SECURITY.md) for verified controls, account settings
 still requiring attention, and the response-header limitations of GitHub Pages.
 
