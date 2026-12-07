@@ -119,7 +119,8 @@ test('every English page has a Turkish twin: hreflang both ways, a link each way
     assert.ok(en.includes(`href="/tr/${dir}" lang="tr" hreflang="tr">Türkçe</a>`), dir + ': Türkçe link to the twin');
     assert.ok(tr.includes(`href="/${dir}?lang=en" lang="en" hreflang="en">English</a>`), dir + ': English link to the twin, chosen');
     assert.ok(en.includes("location.replace('/tr'+location.pathname"), dir + ': language line on the English page');
-    assert.ok(!tr.includes('<script'), dir + ': no script on the Turkish page');
+    assert.ok(!tr.includes("location.replace('/tr'+location.pathname"), dir + ': no redirect on the Turkish page');
+    if (dir) assert.ok(!tr.includes('<script'), dir + ': no script on the Turkish document');
     // No English words left in the Turkish page's own chrome.
     for (const word of ['Skip to content', 'All rights reserved', 'Privacy Policy</a>\n', 'On this page']) assert.ok(!tr.includes(word), `${dir}: Turkish chrome (${word})`);
   }
@@ -139,7 +140,13 @@ test('Turkish visitors get the Turkish homepage, and each homepage names the oth
   assert.ok(home.includes("location.replace('/tr'+location.pathname"), 'language redirect on the English homepage');
   assert.ok(home.includes('href="/tr/" lang="tr" hreflang="tr">Türkçe</a>'), 'Türkçe link on the English homepage');
   assert.ok(tr.includes('href="/?lang=en" lang="en" hreflang="en">English</a>'), 'English link on the Turkish homepage opts out of the redirect');
-  assert.ok(!tr.includes('<script'), 'the Turkish homepage has no script');
+  for (const homepage of [home, tr]) {
+    assert.ok(homepage.includes('id="ad-measurement"'), 'measurement choice on each homepage');
+    assert.ok(homepage.includes('data-ad-allow') && homepage.includes('data-ad-decline'), 'both choices are available');
+  }
+  for (const file of ['auth/confirm/index.html', 'privacy/index.html', 'tr/privacy/index.html', 'support/index.html', 'delete-account/index.html']) {
+    assert.ok(!read(file).includes('googletagmanager.com'), `${file}: no measurement code or permissions`);
+  }
   for (const store of ['https://apps.apple.com/app/id6817733699', 'https://play.google.com/store/apps/details?id=com.ahmettceren.voteclaude.rn']) assert.equal(tr.split(`href="${store}"`).length - 1, 2, store);
   for (const img of [...tr.matchAll(/src="(\/assets\/img\/screen-[^"]+)"/g)].map(m => m[1])) assert.ok(img.endsWith('-tr.webp'), `${img}: Turkish screens on the Turkish page`);
 });
