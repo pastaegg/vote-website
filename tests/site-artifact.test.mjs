@@ -11,6 +11,7 @@ const script = fs.readFileSync(new URL('../scripts/stage-site.mjs', import.meta.
 const publicFiles = [
   'index.html', '404.html', 'auth/confirm/index.html', 'child-safety/index.html',
   'kvkk/index.html', 'acik-riza/index.html', 'tr/index.html',
+  ...['privacy', 'terms', 'support', 'delete-account', 'child-safety'].map(p => `tr/${p}/index.html`),
   ...['privacy', 'terms', 'support', 'delete-account'].flatMap(p => [`${p}.html`, `${p}/index.html`]),
   '.nojekyll', 'CNAME', 'robots.txt', 'app-ads.txt', 'sitemap.xml', 'site.webmanifest',
   'security.txt', '.well-known/security.txt', 'apple-app-site-association',

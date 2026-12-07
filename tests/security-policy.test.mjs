@@ -13,8 +13,8 @@ const csp = auth => `<meta http-equiv="Content-Security-Policy" content="${polic
 const stylesheet = `<link rel="stylesheet" href="${cssHref(css)}" integrity="sha256-${digest(css)}" crossorigin="anonymous">`;
 const page = (auth = false) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">${csp(auth)}<title>Test</title>${auth ? `<meta name="robots" content="noindex, nofollow, noarchive"><script>${authScript}</script>` : ''}${stylesheet}</head><body><main data-vote-email-link><a href="/support/">Support</a></main></body></html>`;
 const normal = page(), auth = page(true), authFile = 'auth/confirm/index.html';
-// A page with no script; the homepage is the one other page with a script (the pinned language line).
-const normalFile = 'support/index.html';
+// A page with no script; the English pages with a Turkish twin carry one, the pinned language line.
+const normalFile = 'kvkk/index.html';
 const home = normal.replace(policy(), policy().replace("script-src 'none'", `script-src 'sha256-${digest(languageScript)}'`)).replace('<title>Test</title>', `<title>Test</title><script>${languageScript}</script>`);
 const inject = markup => normal.replace('</main>', `${markup}</main>`);
 const reject = (html, pattern, file = normalFile, sheet = css) => assert.throws(() => checkSecurityPage(html, file, sheet), pattern);
@@ -24,10 +24,12 @@ test('current generated entry points pass the structural policy checks', () => {
   const actualCss = fs.readFileSync(path.join(root, 'assets/site.css'));
   for (const file of requiredPages) checkSecurityPage(fs.readFileSync(path.join(root, file), 'utf8'), file, actualCss);
 });
-test('the homepage allows only the pinned language script, hash-pinned in its CSP', () => {
+test('English pages with a Turkish twin allow only the pinned language script, hash-pinned in their CSP', () => {
   checkSecurityPage(home, 'index.html', css);
+  checkSecurityPage(home, 'privacy/index.html', css);
+  reject(home, /permitted script count/, 'tr/privacy/index.html');
   reject(normal, /permitted script count/, 'index.html');
-  const altered = languageScript.replace("'/tr/'", "'https://attacker.invalid/'");
+  const altered = languageScript.replace("'/tr'", "'https://attacker.invalid'");
   reject(home.replace(languageScript, altered), /pinned language script/, 'index.html');
   reject(home, /permitted script count/, normalFile);
   reject(home.replace(`'sha256-${digest(languageScript)}'`, "'unsafe-inline'"), /script-src/, 'index.html');

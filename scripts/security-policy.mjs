@@ -5,12 +5,15 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const requiredPages = ['index.html', 'tr/index.html', '404.html', 'auth/confirm/index.html', 'child-safety/index.html', ...['privacy', 'terms', 'support', 'delete-account'].flatMap(p => [`${p}.html`, `${p}/index.html`])];
-/* The English homepage's one line: a visitor whose browser's first language
-   is Turkish goes to the Turkish homepage, unless they chose English
-   (/?lang=en, the Turkish page's "English" link). No storage, no network.
-   Pinned here by its exact text and in the page's CSP by its hash. */
-export const languageScript = "if(!/[?&]lang=en(&|$)/.test(location.search)&&/^tr\\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||''))location.replace('/tr/'+location.hash)";
+export const requiredPages = ['index.html', 'tr/index.html', ...['privacy', 'terms', 'support', 'delete-account', 'child-safety'].map(p => `tr/${p}/index.html`), '404.html', 'auth/confirm/index.html', 'child-safety/index.html', ...['privacy', 'terms', 'support', 'delete-account'].flatMap(p => [`${p}.html`, `${p}/index.html`])];
+/* The English pages' one line (each English page that has a Turkish twin
+   under /tr/): a browser whose first language is Turkish goes to the twin,
+   unless the visitor chose English (?lang=en, the Turkish pages' "English"
+   link), which this browser tab remembers in session storage. Nothing is
+   sent anywhere. Pinned here by its exact text and in the page's CSP by its
+   hash. */
+export const languageScript = "try{var s=sessionStorage;if(/[?&]lang=en(&|$)/.test(location.search))s.setItem('vote-lang','en');if(s.getItem('vote-lang')!=='en'&&/^tr\\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||''))location.replace('/tr'+location.pathname+location.hash)}catch(e){}";
+export const languagePages = ['index.html', ...['privacy', 'terms', 'support', 'delete-account', 'child-safety'].map(p => `${p}/index.html`)];
 export const excludedDirectories = new Set(['.git', 'node_modules', 'src', 'scripts', 'tests', '_site']);
 const site = 'https://votebettertogether.com';
 // Only the two official identity links and the app's two store listings may
@@ -195,7 +198,7 @@ export function checkSecurityPage(html, file, css) {
 
   const scripts = starts.filter(t => t.name === 'script');
   const isAuth = file === 'auth/confirm/index.html';
-  const isHome = file === 'index.html';
+  const isHome = languagePages.includes(file);
   assert.equal(scripts.length, isAuth || isHome ? 1 : 0, `${file}: permitted script count`);
   if (isHome) {
     assert.equal(scripts[0].attributes.size, 0, `${file}: language script must be plain inline HTML`);

@@ -29,6 +29,10 @@ const legal = (await import(pathToFileURL(path.join(root, 'src/legal-en.js')).hr
 /* The KVKK Aydınlatma Metni and Açık Rıza Metni exist only in Turkish (the
    app's www/app/i18n/legal/tr.js, copied word for word). */
 const kvkk = (await import(pathToFileURL(path.join(root, 'src/legal-tr-kvkk.js')).href + `?t=${Date.now()}`)).default;
+/* The app's Turkish legal texts (www/app/i18n/legal/tr.js), word for word:
+   the privacy policy, terms, guidelines, support and deletion texts the app
+   shows in Turkish, for the website's /tr/ pages. */
+const legalTr = (await import(pathToFileURL(path.join(root, 'src/legal-tr.js')).href + `?t=${Date.now()}`)).default;
 
 const SITE = 'https://votebettertogether.com';
 const NAME = 'Vote: Better Together';
@@ -67,13 +71,29 @@ const policy = (script = "'none'", connect = "'none'") =>
   `default-src 'none'; script-src ${script}; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src ${connect}; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests`;
 const securityHead = csp => `<meta name="referrer" content="no-referrer">\n<meta http-equiv="Content-Security-Policy" content="${esc(csp).replaceAll('&#39;', "'")}">\n`;
 
-/* The two homepages name each other (hreflang); Turkish visitors are sent to
-   /tr/ by the English homepage's one pinned line (languageScript). */
-const ALTERNATES = `<link rel="alternate" hreflang="en" href="${SITE}/">\n<link rel="alternate" hreflang="tr" href="${SITE}/tr/">\n<link rel="alternate" hreflang="x-default" href="${SITE}/">\n`;
+/* Every English page has a Turkish twin under /tr/ (TWINS). Each pair names
+   the other (hreflang), each page links to the other's language, and the
+   English page carries the one pinned line (languageScript) that sends a
+   browser whose first language is Turkish to its twin. */
+const TWINS = ['', 'privacy/', 'terms/', 'support/', 'delete-account/', 'child-safety/'];
+const twinOf = file => {
+  const dir = file.replace(/index\.html$/, '');
+  if (TWINS.includes(dir)) return { en: '/' + dir, tr: '/tr/' + dir };
+  if (dir.startsWith('tr/') && TWINS.includes(dir.slice(3))) return { en: '/' + dir.slice(3), tr: '/' + dir };
+  return null;
+};
+const alternates = twin => `<link rel="alternate" hreflang="en" href="${SITE}${twin.en}">\n<link rel="alternate" hreflang="tr" href="${SITE}${twin.tr}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${twin.en}">\n`;
 
 function layout({ file, title, description, current = '', body, head = '', csp = policy(), lang = 'en' }) {
   const tr = lang === 'tr';
   const home = tr ? '/tr/' : '/';
+  const twin = twinOf(file);
+  if (twin) {
+    if (!tr) { csp = policy(`'sha256-${digest(languageScript)}'`); head = `<script>${languageScript}</script>\n${head}`; }
+    head += alternates(twin);
+  }
+  // The other language: an English page's Turkish twin; a Turkish page's English one, chosen (?lang=en).
+  const other = tr ? `${twin ? twin.en : '/'}?lang=en` : twin ? twin.tr : '/tr/';
   const url = SITE + '/' + file.replace(/index\.html$/, '');
   const fullTitle = title ? `${title} · ${NAME}` : tr ? `${NAME} · Aşkın gözü kördür, topluluğun değil` : `${NAME} · People help people find people`;
   const link = (href, label, cls = '') =>
@@ -118,14 +138,14 @@ ${securityHead(csp)}${head}<meta name="viewport" content="width=device-width, in
     <a class="brand" href="${home}" aria-label="${NAME}, ${tr ? 'ana sayfa' : 'home'}">${MARK}<span>Vote<small>Better Together</small></span></a>
     <nav class="nav" aria-label="${tr ? 'Ana menü' : 'Main'}">
 ${tr ? `      ${link('/tr/#how', 'Nasıl çalışır', 'hide-sm')}
-      ${link('/kvkk/', 'KVKK')}
-      ${link('/privacy/', 'Gizlilik', 'hide-sm')}
-      ${link('/support/', 'Destek')}
-      <a href="/?lang=en" lang="en" hreflang="en">English</a>` : `      ${link('/#how', 'How it works', 'hide-sm')}
+      ${link('/tr/privacy/', 'Gizlilik')}
+      ${link('/tr/terms/', 'Koşullar', 'hide-sm')}
+      ${link('/tr/support/', 'Destek')}
+      <a href="${other}" lang="en" hreflang="en">English</a>` : `      ${link('/#how', 'How it works', 'hide-sm')}
       ${link('/privacy/', 'Privacy')}
       ${link('/terms/', 'Terms', 'hide-sm')}
       ${link('/support/', 'Support')}
-      <a href="/tr/" lang="tr" hreflang="tr">Türkçe</a>`}
+      <a href="${other}" lang="tr" hreflang="tr">Türkçe</a>`}
     </nav>
   </div>
 </header>
@@ -138,13 +158,13 @@ ${tr ? `    <div class="foot-identity" id="about" itemscope itemtype="https://sc
     <nav aria-label="Alt menü">
       <a href="/tr/">Ana sayfa</a>
       <a href="/tr/#about">Hakkımızda</a>
+      <a href="/tr/privacy/">Gizlilik Politikası</a>
+      <a href="/tr/terms/">Kullanım Koşulları</a>
+      <a href="/tr/support/">Destek</a>
+      <a href="/tr/child-safety/">Çocuk güvenliği</a>
+      <a href="/tr/delete-account/">Hesabını sil</a>
       <a href="/kvkk/">KVKK Aydınlatma Metni</a>
       <a href="/acik-riza/">Açık Rıza Metni</a>
-      <a href="/privacy/" lang="en">Privacy Policy</a>
-      <a href="/terms/" lang="en">Terms of Use</a>
-      <a href="/support/" lang="en">Support</a>
-      <a href="/child-safety/" lang="en">Child safety</a>
-      <a href="/delete-account/" lang="en">Delete your account</a>
     </nav>
     <nav class="foot-social" aria-label="LinkedIn">
       <a href="https://www.linkedin.com/company/vote-better-together/" rel="noopener noreferrer">LinkedIn</a>
@@ -187,7 +207,7 @@ function docPage({ file, title, description, lead, current, intro = '', parts, a
   <p class="eyebrow">${NAME}</p>
   <h1>${esc(title)}</h1>
   <p class="lead">${lead}</p>
-  <div class="meta">${tr ? `<span>Sürüm ${esc(version)}</span><span>Türkçe</span><span>18 yaş ve üzeri içindir</span>` : `<span>${updated ? `Last updated ${esc(updated)}` : `Version ${esc(version)}`}</span><span>English</span><span>For people 18 and older</span>`}</div>
+  <div class="meta">${tr ? `<span>${updated ? `Son güncelleme ${esc(updated)}` : `Sürüm ${esc(version)}`}</span><span>Türkçe</span><span>18 yaş ve üzeri içindir</span>` : `<span>${updated ? `Last updated ${esc(updated)}` : `Version ${esc(version)}`}</span><span>English</span><span>For people 18 and older</span>`}</div>
 </div></header>
 <div class="doc"><div class="wrap doc-grid">
 ${intro ? `<div class="doc-intro">${intro}</div>` : ''}
@@ -207,7 +227,7 @@ const WEB = {
   ],
   privacyOutro: [
     ['Türkiye: KVKK', '<p lang="tr">Türkiye’deki kişiler için <a href="/kvkk/">KVKK Aydınlatma Metni</a> ve <a href="/acik-riza/">Açık Rıza Metni</a> Türkçe ve bağlayıcıdır.</p>'],
-    ['This website', '<p>votebettertogether.com sets no cookies and uses no analytics, ads or trackers. It is hosted on GitHub Pages, which may keep technical logs such as IP addresses to keep the service secure.</p>']
+    ['This website', '<p>votebettertogether.com sets no cookies and uses no analytics, ads or trackers. If your browser is set to Turkish and you choose English, the site remembers that choice in that browser tab only (session storage) and never sends it anywhere. It is hosted on GitHub Pages, which may keep technical logs such as IP addresses to keep the service secure.</p>']
   ],
   termsOutro: [
     ['Privacy', '<p>How Vote handles your information is described in the <a href="/privacy/">Privacy Policy</a>.</p>'],
@@ -219,8 +239,7 @@ const pages = {};
 
 pages['index.html'] = layout({
   file: 'index.html',
-  csp: policy(`'sha256-${digest(languageScript)}'`),
-  head: `<script>${languageScript}</script>\n<meta name="google-site-verification" content="QsnZOQgOm-0g0jdixJW8R7ctzlFytoEGCBxh9Opx0Fk">\n${ALTERNATES}`,
+  head: '<meta name="google-site-verification" content="QsnZOQgOm-0g0jdixJW8R7ctzlFytoEGCBxh9Opx0Fk">\n',
   description: 'Vote: Better Together is a Toronto-based social dating startup. Meet people, vote on potential couples, and connect only when both people choose to.',
   body: read('home.html').replaceAll('{{MARK}}', MARK)
 });
@@ -228,7 +247,6 @@ pages['index.html'] = layout({
 pages['tr/index.html'] = layout({
   file: 'tr/index.html',
   lang: 'tr',
-  head: ALTERNATES,
   description: 'Vote: Better Together, Toronto merkezli bir tanışma uygulaması. Topluluk çiftleri okur, yakışan iki kişi tanıştırılır; sohbet ancak ikisi de evet derse açılır.',
   body: read('home-tr.html').replaceAll('{{MARK}}', MARK)
 });
@@ -317,6 +335,115 @@ pages['delete-account/index.html'] = docPage({
   parts: [{ rows: rowsOf(legal.docs.deletion) }]
 });
 
+/* The website-only sections in Turkish, the same facts as WEB. */
+const WEB_TR = {
+  privacyIntro: [
+    ['Kısaca gizlilik', `<ul><li>Profil bölümlerini ve fotoğraflarını kimlerin göreceğini sen seçersin.</li><li>Topluluk özetleri, çiftlerine oy veren üyelerin adını vermez.</li><li>Yardımcı kurulumuyla, okuyucu koşullarına bağlı olarak, Keşfet’te ve çiftlerde görünmeden oy verebilirsin.</li><li>Fotoğraf bağlantıları kısa ömürlüdür; verilmiş bir bağlantı ya da ekranda duran bir fotoğraf bir süre daha görünebilir.</li><li>Verilerini dışa aktarmak ya da hesabının silinmesini istemek için Ayarlar’ı kullan. <a href="/tr/delete-account/">Hesap silme talimatları</a> saklanan verileri ve e-posta seçeneğini anlatır.</li></ul>`]
+  ],
+  privacyOutro: [
+    ['Türkiye: KVKK', '<p>Türkiye’deki kişiler için <a href="/kvkk/">KVKK Aydınlatma Metni</a> ve <a href="/acik-riza/">Açık Rıza Metni</a> Türkçe ve bağlayıcıdır.</p>'],
+    ['Bu web sitesi', '<p>votebettertogether.com çerez kullanmaz; analiz, reklam ya da izleme aracı kullanmaz. Tarayıcın Türkçeyken İngilizceyi seçersen site bu tercihi yalnızca o tarayıcı sekmesinde (oturum depolaması) hatırlar ve hiçbir yere göndermez. Site GitHub Pages’te barındırılır; GitHub, hizmeti güvende tutmak için IP adresi gibi teknik kayıtlar tutabilir.</p>']
+  ],
+  termsOutro: [
+    ['Gizlilik', '<p>Bilgilerini nasıl işlediğimizi <a href="/tr/privacy/">Gizlilik Politikası</a> anlatır.</p>'],
+    ['İletişim', `<p>Bu koşullarla ilgili soruların için: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`]
+  ]
+};
+const enCopy = (href, label) => `<a href="${href}?lang=en" lang="en" hreflang="en">${label}</a>`;
+
+pages['tr/privacy/index.html'] = docPage({
+  file: 'tr/privacy/index.html',
+  lang: 'tr',
+  version: legalTr.version,
+  title: legalTr.docs.privacy.title,
+  current: '/tr/privacy/',
+  description: 'Vote neleri saklar, kimler görebilir, verilerini nasıl dışa aktarır ya da silersin.',
+  lead: 'Vote neyi saklar, kim görür ve kontrol nasıl sende kalır.',
+  intro: `<p class="note">Bu, uygulamadaki Türkçe Gizlilik Politikası’dır. İngilizcesi: ${enCopy('/privacy/', 'Privacy Policy')}.</p>`,
+  parts: [
+    { rows: WEB_TR.privacyIntro },
+    { title: 'Politika', rows: rowsOf(legalTr.docs.privacy) },
+    { title: 'Gizliliğin hakkında daha fazlası', rows: WEB_TR.privacyOutro }
+  ]
+});
+
+pages['tr/terms/index.html'] = docPage({
+  file: 'tr/terms/index.html',
+  lang: 'tr',
+  version: legalTr.version,
+  title: legalTr.docs.terms.title,
+  current: '/tr/terms/',
+  description: 'Vote: Better Together’ı kullanma koşulları, abonelikler ve Topluluk Kuralları.',
+  lead: 'Vote’u kullanma koşulları ve herkesin kabul ettiği Topluluk Kuralları.',
+  intro: `<p class="note">Vote iPhone’da ve Android’de kullanılabilir. Abonelik satın alımları yalnızca sunulduğu yerlerde geçerlidir. Bu, uygulamadaki Türkçe Kullanım Koşulları’dır. İngilizcesi: ${enCopy('/terms/', 'Terms of Use')}.</p>`,
+  parts: [
+    { title: 'Koşullar', rows: rowsOf(legalTr.docs.terms) },
+    { title: legalTr.docs.guidelines.title, rows: rowsOf(legalTr.docs.guidelines) },
+    { title: 'Ayrıca', rows: WEB_TR.termsOutro }
+  ]
+});
+
+pages['tr/support/index.html'] = docPage({
+  file: 'tr/support/index.html',
+  lang: 'tr',
+  version: legalTr.version,
+  title: legalTr.docs.support.title,
+  current: '/tr/support/',
+  description: 'Vote ile ilgili yardım: hesap, giriş, güvenlik, birini şikâyet etmek, itirazlar ve hesabını silmek.',
+  lead: 'Vote ile ilgili yardım için bize e-posta gönder. Uygulamaya girebiliyorsan Ayarlar › Yardım ve destek bölümünü de kullanabilirsin.',
+  intro: `<div class="cards">
+  <a href="mailto:${EMAIL}"><b>Bize yaz</b><span>${EMAIL}</span></a>
+  <a href="/tr/delete-account/"><b>Hesabını sil</b><span>Uygulamada ya da e-postayla</span></a>
+  <a href="/tr/privacy/"><b>Gizlilik Politikası</b><span>Vote neyi saklar, kim görür</span></a>
+  <a href="/tr/terms/"><b>Kullanım Koşulları</b><span>Abonelikler ve iadeler dahil</span></a>
+</div>`,
+  parts: [
+    { rows: rowsOf(legalTr.docs.support) },
+    { title: 'Güvende kal', rows: [
+      ['Konuşmayı Vote’ta tut', 'Kendini rahat hissedene kadar burada yazış. Seni aceleyle uygulamanın dışına çekmeye çalışan birine karşı dikkatli ol.'],
+      ['Kalabalık bir yerde buluş', 'İlk buluşmalarda herkese açık bir yer seç ve nerede olacağını bir arkadaşına söyle.'],
+      ['Asla para gönderme', 'Senden para, hediye kartı ya da kripto isteyen herkesi şikâyet et.'],
+      ['İçgüdülerine güven', 'Eşleşmeyi bitirmek, engellemek ya da bir endişeni bildirmek için güvenlik menüsünü kullan; uygulamayı kullanamıyorsan destek adresine yaz.']
+    ] },
+    { title: 'İletişim', rows: [
+      ['Vote’yi kim işletiyor', 'Vote: Better Together, Ontario’da kurulmuş, Toronto, Ontario, Kanada’da bulunan ve CRN Studio adıyla faaliyet gösteren 1001062572 Ontario Inc. şirketi tarafından bağımsız olarak geliştirilir ve işletilir.'],
+      ['Uygulamayı kullanamıyorsan', `<p><a href="mailto:${EMAIL}">${EMAIL}</a> adresine yaz. Mümkünse Vote hesabının e-posta adresinden gönder ya da hesabını bulabilmemiz için nasıl giriş yaptığını (Apple, Google ya da e-posta) söyle.</p>`]
+    ] }
+  ]
+});
+
+pages['tr/child-safety/index.html'] = docPage({
+  file: 'tr/child-safety/index.html',
+  lang: 'tr',
+  title: 'Çocuk Güvenliği Standartları',
+  current: '',
+  description: 'Vote: Better Together 18 yaş ve üzeri yetişkinler içindir. Vote çocukların cinsel istismarını ve sömürüsünü nasıl yasaklar, nasıl bildirilir ve Vote ne yapar.',
+  lead: 'Vote yalnızca yetişkinler içindir. Bir çocuğu içeren cinsel hiçbir şeye izin verilmez ve her bildirimle ilgileniriz.',
+  updated: '26 Ekim 2026',
+  intro: `<p class="note">Bir çocuk güvenliği endişesini uygulama dışından bildirmek için konu satırına “Çocuk güvenliği” yazarak <a href="mailto:${EMAIL}">${EMAIL}</a> adresine e-posta gönder. Lütfen hiçbir görsel ekleme ya da iletme. Bir çocuk ya da başka biri hemen tehlikedeyse önce yerel acil durum hizmetlerini ara: Vote yardım gönderemez.</p>`,
+  parts: [{ rows: [
+    ['Standardımız', '<p>Vote: Better Together, Toronto, Ontario, Kanada’da bir şirket olan ve CRN Studio adıyla faaliyet gösteren 1001062572 Ontario Inc. tarafından işletilir. <a href="/tr/terms/">Kullanım Koşulları</a> ve Topluluk Kuralları, flörtte ya da Toplulukta bir çocuğu içeren cinsel her şeyi yasaklar. Buna çocukların cinsel istismarı ve sömürüsü (CSAE), çocuk cinsel istismarı materyali (CSAM) ve bir yetişkinin bir çocukla cinsel temas araması dahildir. Sıfır tolerans uygularız: sonucu platformdan çıkarılmaktır.</p>'],
+    ['Yalnızca yetişkinler', '<p>Vote yalnızca 18 yaşında ya da daha büyük kişiler içindir. Uygulama, katılırken doğum tarihinden yaşını kontrol eder. Üyeler 18 yaşından küçük olabilecek birini şikâyet edebilir ve bu şikâyetlere önce bakılır. Bir hesabın 18 yaşından küçük birine ait olduğunu öğrendiğimizde hesabı kapatır ve güvenlik için ya da kanunen saklamamız gerekenler dışında verilerini sileriz. 18 yaşından küçük herhangi birini gösteren bir fotoğraf, üyeyle birlikte olsa bile reddedilir.</p>'],
+    ['Her yeni profil fotoğrafını bir insan kontrol eder', '<p>Her yeni profil fotoğrafını, başka kimse görmeden önce Vote ekibinden biri kontrol eder. O zamana kadar fotoğraf “İncelemede” olarak görünür. Vote otomatik yüz tanıma kullanmaz ve hiçbir profil fotoğrafı otomatik olarak sınıflandırılmaz.</p>'],
+    ['Uygulamada nasıl bildirilir', '<p>Herhangi bir profilde, çiftte, tanıştırmada ya da sohbette menüyü aç ve Şikâyet et’i seç. Bir sohbet fotoğrafı ile Topluluk profilleri, odaları, gönderileri, yorumları ve mesajları da şikâyet edilebilir. “18 yaşından küçük olabilir” seçebileceğin nedenlerden biridir. Şikâyetler gizlidir: kişiye kimin şikâyet ettiği asla söylenmez. Varsayılan olarak birini şikâyet etmek onu engeller de.</p><p>Aynı menüden engelleyebilirsin de. Engelleme hemen ve iki yönlü işler; sona erdirdiği bir eşleşme, sohbet ya da tanıştırma kapalı kalır. Uygulamayı açamıyorsan konu satırına “Çocuk güvenliği” yazarak <a href="mailto:' + EMAIL + '">' + EMAIL + '</a> adresine e-posta gönder.</p>'],
+    ['Bir bildirim geldiğinde Vote ne yapar', '<p>Şikâyetleri Vote ekibindeki kişiler inceler; kararlar asla yalnızca yazılıma bırakılmaz. Bir üyenin 18 yaşından küçük olabileceğine dair şikâyet acildir ve hemen güvenlik ekibine iletilir. Özetle:</p><ul><li>Şikâyet incelenirken hesap hemen durdurulur.</li><li>İçerik görünmez hâle getirilir ve hesap yasaklanır. Yasak listesi, aynı e-posta adresinin, giriş yönteminin ya da telefonun yeniden başlamasını engeller.</li><li>Kanıtlar korunur: şikâyet edilen bir sohbet fotoğrafı şikâyet açık kaldığı sürece saklanır; güvenlik ekibi son 20 mesajın, şikâyet edilen profilin metninin ve fotoğraflarının kimliklerinin bir kopyasını tutar. Bu kopya şikâyet kapandıktan sonra 90 gün, güvenlik ekibinin yasal ya da güvenlik nedeniyle saklaması gerekiyorsa daha uzun tutulur. Onu yalnızca güvenlik ekibi açabilir ve her açılış kaydedilir.</li><li>Ekip materyali kopyalamaz, iletmez ya da paylaşmaz. Bir makamın kendi bildirim sistemi dışında hiçbir yere bir şey gönderilmez.</li><li>Doğrulanmış çocuk cinsel istismarı materyali aynı gün Cybertip.ca’ya (Canadian Centre for Child Protection) bildirilir; bu kuruluş, Kanada’nın internette çocuk pornografisinin zorunlu bildirimine ilişkin kanunu kapsamında görevlendirilmiştir. Bu kanunun uygulandığı durumlarda polise de haber verilir ve ilgili veriler kanunun belirlediği süre boyunca korunur. Amerika Birleşik Devletleri’ndeki üyeler için bildirim NCMEC CyberTipline’a gider. Diğer ülkelerde ulusal ihbar hattına ya da polise gider.</li></ul>'],
+    ['Uyum', '<p>Vote, Kanada’nın çocuk cinsel istismarı materyalinin bildirilmesine ilişkin kanunu dahil, kendisine uygulanan çocuk güvenliği kanunlarına uyar. Bir makam bilgi istediğinde Vote, uygulanacak yasal süreci ister ve yalnızca o sürecin gerektirdiğini verir.</p>'],
+    ['Çocuk güvenliği iletişimi', `<p>Konu satırına “Çocuk güvenliği” yazarak <a href="mailto:${EMAIL}">${EMAIL}</a> adresine e-posta gönder. Uygulamada Ayarlar › Yardım ve destek bölümünde “Güvenlik” konusunu da seçebilirsin. Daha fazlası için <a href="/tr/terms/">Kullanım Koşulları</a>, <a href="/tr/privacy/">Gizlilik Politikası</a> ve <a href="/tr/support/">Destek</a>.</p>`]
+  ] }]
+});
+
+pages['tr/delete-account/index.html'] = docPage({
+  file: 'tr/delete-account/index.html',
+  lang: 'tr',
+  version: legalTr.version,
+  title: legalTr.docs.deletion.title,
+  current: '',
+  description: 'Vote: Better Together hesabını ve verilerini uygulamada ya da e-postayla nasıl silersin, neler silinir, neler saklanır.',
+  lead: 'Uygulamada istediğin zaman, giriş yapamıyorsan e-postayla.',
+  intro: `<p class="note">Uygulamayı açmadan silme talebinde bulunmak için konu satırına “Hesap silme” yazarak <a href="mailto:${EMAIL}">${EMAIL}</a> adresine e-posta gönder. Şifreni ya da bir giriş kodunu gönderme. Saklanan veriler hakkında daha fazlası için <a href="/tr/privacy/">Gizlilik Politikası’nı oku</a>.</p>`,
+  parts: [{ rows: rowsOf(legalTr.docs.deletion) }]
+});
+
 /* The KVKK texts for people in Türkiye, in Turkish only (the Privacy
    Policy's Türkiye section says they are linked here). */
 pages['kvkk/index.html'] = docPage({
@@ -327,7 +454,7 @@ pages['kvkk/index.html'] = docPage({
   current: '',
   description: '6698 sayılı KVKK uyarınca Vote: Better Together kullanıcılarına yönelik aydınlatma metni.',
   lead: 'Kişisel verilerinizin nasıl işlendiği ve KVKK kapsamındaki haklarınız.',
-  intro: '<p class="note">Bu metin Türkçe olarak bağlayıcıdır. Özel nitelikli veriler için <a href="/acik-riza/">Açık Rıza Metni</a>’ne, genel bilgi için <a href="/privacy/">Privacy Policy</a> sayfasına bakabilirsiniz.</p>',
+  intro: '<p class="note">Bu metin Türkçe olarak bağlayıcıdır. Özel nitelikli veriler için <a href="/acik-riza/">Açık Rıza Metni</a>’ne, genel bilgi için <a href="/tr/privacy/">Gizlilik Politikası</a> sayfasına bakabilirsiniz.</p>',
   parts: [{ rows: rowsOf(kvkk.docs.kvkk) }]
 });
 
@@ -382,7 +509,7 @@ pages['404.html'] = layout({
   title: 'Page not found',
   description: 'This page doesn’t exist.',
   head: '<meta name="robots" content="noindex, follow">',
-  body: `<section class="closing linkpage no-border"><div class="wrap"><div class="mark">${MARK}</div><h1>Nothing here.</h1><p class="lead">This page doesn’t exist, or it moved.</p><div class="cta"><a class="btn solid" href="/">Go home</a><a class="btn" href="/support/">Support</a></div></div></section>`
+  body: `<section class="closing linkpage no-border"><div class="wrap"><div class="mark">${MARK}</div><h1>Nothing here.</h1><p class="lead">This page doesn’t exist, or it moved.</p><p class="lead" lang="tr">Bu sayfa yok ya da taşındı.</p><div class="cta"><a class="btn solid" href="/">Go home</a><a class="btn" href="/support/">Support</a><a class="btn" href="/tr/" lang="tr">Ana sayfa (Türkçe)</a></div></div></section>`
 });
 
 for (const [file, html] of Object.entries(pages)) {
@@ -391,7 +518,7 @@ for (const [file, html] of Object.entries(pages)) {
   fs.writeFileSync(out, html);
 }
 
-const urls = ['', 'tr/', 'privacy/', 'terms/', 'support/', 'delete-account/', 'child-safety/', 'kvkk/', 'acik-riza/'];
+const urls = ['', 'tr/', 'privacy/', 'tr/privacy/', 'terms/', 'tr/terms/', 'support/', 'tr/support/', 'delete-account/', 'tr/delete-account/', 'child-safety/', 'tr/child-safety/', 'kvkk/', 'acik-riza/'];
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}

@@ -37,14 +37,23 @@ The legal text originated in the app's canonical legal file (`www/app/i18n/legal
 
 No cookies, analytics or trackers.
 
-**Turkish.** `tr/` is the homepage in Turkish (`src/home-tr.html`, the
-app's Turkish screens); pages in Turkish get Turkish header and footer. The
-two homepages name each other with `hreflang`. The English homepage has
-one line of JavaScript (`languageScript` in `scripts/security-policy.mjs`,
-pinned there by its exact text and in the page's CSP by its hash): a
-browser whose first language is Turkish goes to `/tr/`, unless the visitor
-chose English (`/?lang=en`, the Turkish page's "English" link). It stores
-nothing and sends nothing.
+**Turkish.** Every English page has a Turkish twin under `/tr/`: the
+homepage (`src/home-tr.html`, the app's Turkish screens), and the Privacy
+Policy, Terms of Use, Support, Delete account and Child safety pages. The
+legal texts there are the app's own Turkish texts, word for word
+(`src/legal-tr.js`, a copy of the app repo's `www/app/i18n/legal/tr.js`;
+copy it again when the app's changes). The website-only sections are
+written in Turkish in `scripts/build.mjs` (`WEB_TR` and the Turkish pages);
+change them together with their English twins. KVKK and Açık Rıza are
+Turkish only. Turkish pages have a Turkish header and footer.
+
+Each pair names the other with `hreflang` and links to the other language.
+The English pages have one line of JavaScript (`languageScript` in
+`scripts/security-policy.mjs`, pinned there by its exact text and in each
+page's CSP by its hash): a browser whose first language is Turkish goes to
+the Turkish twin, unless the visitor chose English (`?lang=en`, the Turkish
+pages' "English" link), which that browser tab remembers in session
+storage. It sends nothing.
 
 The only other JavaScript is on the email link
 page (`auth/confirm/`). The app's emails (the app repo's `supabase/templates`)

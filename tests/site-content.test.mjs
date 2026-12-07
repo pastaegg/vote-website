@@ -48,7 +48,7 @@ test('public pages have unique headings, accurate canonical URLs and social prev
 
 test('sitemap indexes public documents and excludes auth, errors and duplicate aliases', () => {
   const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  assert.deepEqual(urls, ['', 'tr/', 'privacy/', 'terms/', 'support/', 'delete-account/', 'child-safety/', 'kvkk/', 'acik-riza/'].map(p => `${site}/${p}`));
+  assert.deepEqual(urls, ['', 'tr/', 'privacy/', 'tr/privacy/', 'terms/', 'tr/terms/', 'support/', 'tr/support/', 'delete-account/', 'tr/delete-account/', 'child-safety/', 'tr/child-safety/', 'kvkk/', 'acik-riza/'].map(p => `${site}/${p}`));
   for (const file of ['auth/confirm/index.html', '404.html']) assert.ok(attrs(file, 'meta').some(a => a.get('name') === 'robots' && a.get('content').includes('noindex')));
   assert.ok(read('robots.txt').includes(`Sitemap: ${site}/sitemap.xml`));
   // AdMob's authorized seller: exactly the owner's publisher account, DIRECT, Google's certification id.
@@ -64,7 +64,8 @@ test('footer identifies the operator and exposes required support and identity d
       ? 'Toronto’da, <span itemprop="alternateName">CRN Studio</span> adıyla faaliyet gösteren <span itemprop="legalName">1001062572 Ontario Inc.</span> tarafından yapılmıştır.'
       : 'Made in Toronto by <span itemprop="legalName">1001062572 Ontario Inc.</span>, operating as <span itemprop="alternateName">CRN Studio</span>.'), file);
     assert.ok(!footer.includes('linkedin.com/in/'), file + ': no founder LinkedIn (the owner, 29 Nov 2026)');
-    for (const url of [tr ? '/tr/#about' : '/#about', '/privacy/', '/terms/', '/support/', '/delete-account/', '/child-safety/', '/kvkk/', 'mailto:support@votebettertogether.com', 'https://www.linkedin.com/company/vote-better-together/']) assert.ok(footer.includes(`href="${url}"`), `${file}: footer ${url}`);
+    const t = p => tr ? '/tr' + p : p;
+    for (const url of [t('/#about'), t('/privacy/'), t('/terms/'), t('/support/'), t('/delete-account/'), t('/child-safety/'), '/kvkk/', 'mailto:support@votebettertogether.com', 'https://www.linkedin.com/company/vote-better-together/']) assert.ok(footer.includes(`href="${url}"`), `${file}: footer ${url}`);
   }
   // The operator is named in every footer (the owner, 26 Oct 2026: no
   // founder block on the homepage). Since 29 Nov 2026 the operator is the
@@ -108,6 +109,26 @@ test('all published pages use the current App Store artwork, and the homepage li
   assert.ok(manifest.icons.every(iconEntry => iconEntry.src === icon), 'manifest icon stays current');
 });
 
+test('every English page has a Turkish twin: hreflang both ways, a link each way, the language line on the English side only', () => {
+  for (const dir of ['', 'privacy/', 'terms/', 'support/', 'delete-account/', 'child-safety/']) {
+    const en = read(dir + 'index.html'), tr = read('tr/' + dir + 'index.html');
+    assert.ok(tr.includes('<html lang="tr">') && en.includes('<html lang="en">'), dir + ': languages marked');
+    for (const html of [en, tr]) {
+      for (const [lang, href] of [['en', `${site}/${dir}`], ['tr', `${site}/tr/${dir}`], ['x-default', `${site}/${dir}`]]) assert.ok(html.includes(`<link rel="alternate" hreflang="${lang}" href="${href}">`), `${dir}: hreflang ${lang}`);
+    }
+    assert.ok(en.includes(`href="/tr/${dir}" lang="tr" hreflang="tr">Türkçe</a>`), dir + ': Türkçe link to the twin');
+    assert.ok(tr.includes(`href="/${dir}?lang=en" lang="en" hreflang="en">English</a>`), dir + ': English link to the twin, chosen');
+    assert.ok(en.includes("location.replace('/tr'+location.pathname"), dir + ': language line on the English page');
+    assert.ok(!tr.includes('<script'), dir + ': no script on the Turkish page');
+    // No English words left in the Turkish page's own chrome.
+    for (const word of ['Skip to content', 'All rights reserved', 'Privacy Policy</a>\n', 'On this page']) assert.ok(!tr.includes(word), `${dir}: Turkish chrome (${word})`);
+  }
+  // The Turkish legal pages are the app's Turkish texts, word for word.
+  assert.ok(read('tr/privacy/index.html').includes('<h1>Gizlilik Politikası</h1>'));
+  assert.ok(read('tr/terms/index.html').includes('<h1>Kullanım Koşulları</h1>'));
+  assert.ok(read('tr/terms/index.html').includes('Topluluk Kuralları'));
+});
+
 test('Turkish visitors get the Turkish homepage, and each homepage names the other', () => {
   const home = read('index.html'), tr = read('tr/index.html');
   assert.ok(tr.includes('<html lang="tr">'), 'the Turkish homepage is marked Turkish');
@@ -115,7 +136,7 @@ test('Turkish visitors get the Turkish homepage, and each homepage names the oth
     for (const [lang, href] of [['en', `${site}/`], ['tr', `${site}/tr/`], ['x-default', `${site}/`]]) assert.ok(html.includes(`<link rel="alternate" hreflang="${lang}" href="${href}">`), `hreflang ${lang}`);
   }
   // The English homepage sends a browser whose first language is Turkish to /tr/; the Turkish page's English link opts out.
-  assert.ok(home.includes("location.replace('/tr/'"), 'language redirect on the English homepage');
+  assert.ok(home.includes("location.replace('/tr'+location.pathname"), 'language redirect on the English homepage');
   assert.ok(home.includes('href="/tr/" lang="tr" hreflang="tr">Türkçe</a>'), 'Türkçe link on the English homepage');
   assert.ok(tr.includes('href="/?lang=en" lang="en" hreflang="en">English</a>'), 'English link on the Turkish homepage opts out of the redirect');
   assert.ok(!tr.includes('<script'), 'the Turkish homepage has no script');
