@@ -194,7 +194,7 @@ main:focus { outline: none; }
 .hero-art { position: relative; }
 /* The Eros painting on its ebony ground (the 1.1.2 look, the app's launch
    painting). Its dark edge is the plate on Day and melts into Night's page. */
-.hero-art img { width: 100%; border-radius: var(--r-xl); background: #141C11; }
+.hero-art img { width: 100%; border-radius: var(--r-xl); background: #EFEDFB; }
 @media (min-width: 960px) {
   .hero-copy { grid-column: 1 / span 6; }
   .hero-art { grid-column: 7 / span 6; }

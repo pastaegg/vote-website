@@ -28,7 +28,7 @@ The legal text originated in the app's canonical legal file (`www/app/i18n/legal
 - `src/email-link.js`, `src/email-link.json`: the email link page's script and its words in the app's 13 languages
 - `scripts/build.mjs`: layout, website-only legal sections, sitemap, manifest
 - `assets/site.css`: styles, on the app's own tokens (Design System V2, the app repo's `mobile/components/theme.tsx`), in its Ebony × Tea Rose look (1.1.2): light is the app's Day, dark its Night; fonts are the app's Fraunces and Inter (SIL OFL, `assets/fonts/OFL.txt`)
-- `assets/img/hero-eros.webp`: the owner's Eros painting on its ebony (the 1.1.2 look, the app's `mobile/assets/brand/launch-painting.jpg`), for the hero
+- `assets/img/hero-eros.webp`: the owner's Eros carrying a heart, Violet on Pale Lavender (the app icon's art, 17 Dec 2026), for the hero
 - `assets/img/app-store-icon.png`: the app icon (the app's `mobile/assets/icon.png`; since 17 Dec 2026 the owner's Eros carrying a heart, Violet on Pale Lavender); the favicons, `icon-192/512.png`, `apple-touch-icon.png` and the emails' `vote-icon-144.png` are made from it
 - `assets/img/screen-two-yeses.webp`: the "Two people. Two yeses." card of the 1.1.2 App Store set
 - `assets/img/screen-*.webp`: real app screens, cut from the store's phone frames (photos feature models, names are fictional; the photo licence covers marketing, not redistribution)
