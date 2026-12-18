@@ -27,11 +27,11 @@ The legal text originated in the app's canonical legal file (`www/app/i18n/legal
 - `src/legal-en.js`: reviewed website copy of the English legal drafts, including deletion instructions
 - `src/email-link.js`, `src/email-link.json`: the email link page's script and its words in the app's 13 languages
 - `scripts/build.mjs`: layout, website-only legal sections, sitemap, manifest
-- `assets/site.css`: styles, on the app's own tokens (Design System V2, the app repo's `mobile/components/theme.tsx`), in its Ebony × Tea Rose look (1.1.2): light is the app's Day, dark its Night; fonts are the app's Fraunces and Inter (SIL OFL, `assets/fonts/OFL.txt`)
+- `assets/site.css`: styles, on the app's own tokens (the app repo's `mobile/components/theme.tsx`), in its Violet look (the owner's style sheet, 17 Dec 2026): light is the app's Day, dark its Night; the font is the app's Geist, 400 to 700, Latin and Latin Extended subsets as woff2 (SIL OFL, `assets/fonts/OFL.txt`)
 - `assets/img/hero-eros.webp`: the owner's Eros carrying a heart, Violet on Pale Lavender (the app icon's art, 17 Dec 2026), for the hero
 - `assets/img/app-store-icon.png`: the app icon (the app's `mobile/assets/icon.png`; since 17 Dec 2026 the owner's Eros carrying a heart, Violet on Pale Lavender); the favicons, `icon-192/512.png`, `apple-touch-icon.png` and the emails' `vote-icon-144.png` are made from it
-- `assets/img/screen-two-yeses.webp`: the "Two people. Two yeses." card of the 1.1.2 App Store set
-- `assets/img/screen-*.webp`: real app screens, cut from the store's phone frames (photos feature models, names are fictional; the photo licence covers marketing, not redistribution)
+- `assets/img/screen-two-yeses.webp`: the "Two people. Two yeses." card of the Violet App Store set (18 Dec 2026)
+- `assets/img/screen-*.webp`: real app screens, the raw captures of the Violet App Store set (18 Dec 2026) (photos feature models, names are fictional; the photo licence covers marketing, not redistribution)
 - `assets/email/`: images the app's emails load (the logo, `vote-icon-144.png`)
 - `scripts/stage-site.mjs`: builds `_site/` with only intended public pages and assets
 

@@ -144,8 +144,8 @@ ${securityHead(csp)}${head}<meta name="viewport" content="width=device-width, in
 <link rel="icon" href="/assets/img/app-store-icon.png" type="image/png" sizes="1024x1024">
 <link rel="apple-touch-icon" href="/assets/img/app-store-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${cssHref}" integrity="${cssIntegrity}" crossorigin="anonymous">
 </head>
 <body>
