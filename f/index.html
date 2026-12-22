@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TF5c/EopKarqcDc6lLKXC9iUHmNxaYtVnX1ZSIl1cKM='; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<script>/* A friend's link (the app's bt_friend_link_create): https://votebettertogether.com/f/#<token>. Where Vote is installed the
+   phone opens the app itself; this page is what everyone else sees: get Vote, then open it with the same token. The token
+   stands behind the #, so it is never sent to a server; the page sends nothing and keeps nothing. */
+(function () {
+  'use strict';
+  var STRINGS = {"en":{"title":"A friend is waiting for you on Vote","text":"Open the link in Vote. If you don’t have it yet, get Vote first, then come back and tap the button.","open":"Open Vote","brokenTitle":"This link isn’t complete","brokenText":"Ask your friend to send it again."},"tr":{"title":"Bir arkadaşın seni Vote’ta bekliyor","text":"Linki Vote’ta aç. Uygulama sende yoksa önce indir, sonra buraya dönüp düğmeye dokun.","open":"Vote’yi aç","brokenTitle":"Bu link eksik","brokenText":"Arkadaşından yeniden göndermesini iste."},"de":{"title":"Jemand wartet auf Vote auf dich","text":"Öffne den Link in Vote. Falls du die App noch nicht hast, lade sie zuerst, komm dann zurück und tippe auf den Button.","open":"Vote öffnen","brokenTitle":"Dieser Link ist unvollständig","brokenText":"Bitte darum, ihn noch einmal zu senden."},"es":{"title":"Una amistad te espera en Vote","text":"Abre el enlace en Vote. Si aún no tienes la app, descárgala primero, vuelve aquí y toca el botón.","open":"Abrir Vote","brokenTitle":"Este enlace está incompleto","brokenText":"Pide que te lo envíen de nuevo."},"fr":{"title":"Un ami t’attend sur Vote","text":"Ouvre le lien dans Vote. Si tu n’as pas encore l’app, télécharge-la d’abord, puis reviens ici et touche le bouton.","open":"Ouvrir Vote","brokenTitle":"Ce lien est incomplet","brokenText":"Demande qu’on te le renvoie."},"it":{"title":"Qualcuno ti aspetta su Vote","text":"Apri il link in Vote. Se non hai ancora l’app, scaricala, poi torna qui e tocca il pulsante.","open":"Apri Vote","brokenTitle":"Questo link è incompleto","brokenText":"Chiedi che te lo rimandino."},"pt":{"title":"Uma amizade espera você no Vote","text":"Abra o link no Vote. Se ainda não tem o app, baixe primeiro, depois volte aqui e toque no botão.","open":"Abrir o Vote","brokenTitle":"Este link está incompleto","brokenText":"Peça para enviarem de novo."},"ar":{"title":"صديق ينتظرك على Vote","text":"افتح الرابط في Vote. إن لم يكن التطبيق لديك، فنزّله أولًا ثم عد إلى هنا واضغط الزر.","open":"فتح Vote","brokenTitle":"هذا الرابط غير مكتمل","brokenText":"اطلب إرساله مرة أخرى."},"hi":{"title":"एक दोस्त Vote पर आपका इंतज़ार कर रहा है","text":"लिंक को Vote में खोलें। ऐप नहीं है तो पहले डाउनलोड करें, फिर यहाँ लौटकर बटन पर टैप करें।","open":"Vote खोलें","brokenTitle":"यह लिंक अधूरा है","brokenText":"इसे दोबारा भेजने को कहें।"},"ja":{"title":"友だちがVoteで待っています","text":"Voteでリンクを開いてください。まだアプリがない場合は、先にダウンロードしてからここに戻り、ボタンをタップしてください。","open":"Vote を開く","brokenTitle":"このリンクは不完全です","brokenText":"もう一度送ってもらってください。"},"ko":{"title":"친구가 Vote에서 기다리고 있어요","text":"Vote에서 링크를 여세요. 아직 앱이 없다면 먼저 받은 뒤 여기로 돌아와 버튼을 누르세요.","open":"Vote 열기","brokenTitle":"링크가 완전하지 않아요","brokenText":"다시 보내 달라고 하세요."},"zh-Hans":{"title":"有朋友在 Vote 等你","text":"请在 Vote 中打开链接。如果还没有应用，请先下载，再回到这里点按按钮。","open":"打开 Vote","brokenTitle":"这个链接不完整","brokenText":"请朋友重新发送。"},"zh-Hant":{"title":"有朋友在 Vote 等你","text":"請在 Vote 中打開連結。如果還沒有 App，請先下載，再回到這裡點按按鈕。","open":"開啟 Vote","brokenTitle":"這個連結不完整","brokenText":"請朋友重新傳送。"}};
+  var own = function (tag) { return Object.prototype.hasOwnProperty.call(STRINGS, tag); };
+  function pick(tags) {
+    for (var i = 0; i < tags.length; i++) {
+      var tag = String(tags[i] || ''), lower = tag.toLowerCase();
+      if (own(tag)) return tag;
+      if (/^zh-(hant|tw|hk|mo)/.test(lower)) return 'zh-Hant';
+      if (/^zh/.test(lower)) return 'zh-Hans';
+      if (own(lower.split('-')[0])) return lower.split('-')[0];
+    }
+    return 'en';
+  }
+  var lang = pick(navigator.languages || [navigator.language]);
+  var t = STRINGS[lang];
+  var found = /^#([0-9a-f]{32})$/i.exec(location.hash || '');
+  document.addEventListener('DOMContentLoaded', function () {
+    var $ = function (id) { return document.getElementById(id); };
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $('fl-title').textContent = found ? t.title : t.brokenTitle;
+    $('fl-text').textContent = found ? t.text : t.brokenText;
+    var open = $('fl-open');
+    open.textContent = t.open;
+    open.hidden = !found;
+    if (found) open.href = 'vote-rn://f/#' + found[1].toLowerCase();
+  });
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A friend’s link · Vote: Better Together</title>
+<meta name="description" content="Opens a friend’s link in Vote.">
+<link rel="canonical" href="https://votebettertogether.com/f/">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1310" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vote: Better Together">
+<meta property="og:title" content="A friend’s link">
+<meta property="og:description" content="Opens a friend’s link in Vote.">
+<meta property="og:url" content="https://votebettertogether.com/f/">
+<meta property="og:image" content="https://votebettertogether.com/assets/img/app-store-icon.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="1024">
+<meta property="og:image:alt" content="Vote: Better Together official App Store icon">
+<meta property="og:locale" content="en_CA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A friend’s link">
+<meta name="twitter:description" content="Opens a friend’s link in Vote.">
+<meta name="twitter:image" content="https://votebettertogether.com/assets/img/app-store-icon.png">
+<meta name="twitter:image:alt" content="Vote: Better Together official App Store icon">
+<link rel="icon" href="/assets/img/app-store-icon.png" type="image/png" sizes="1024x1024">
+<link rel="apple-touch-icon" href="/assets/img/app-store-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/geist-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=75f58cbfef1f7b96" integrity="sha256-dfWMv+8fe5bN9ypb7Hkytho+4H6Sjkd059bxl+iMm54=" crossorigin="anonymous">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Vote: Better Together, home"><img src="/assets/img/app-store-icon.png" width="34" height="34" alt="" decoding="async"><span>Vote<small>Better Together</small></span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#how" class="hide-sm">How it works</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/" class="hide-sm">Terms</a>
+      <a href="/support/">Support</a>
+      <a href="/tr/" lang="tr" hreflang="tr">Türkçe</a>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section class="closing linkpage" data-vote-friend-link><div class="wrap">
+<div class="mark"><img src="/assets/img/app-store-icon.png" width="34" height="34" alt="" decoding="async"></div>
+<h1 id="fl-title">A friend is waiting for you on Vote</h1>
+<p class="lead" id="fl-text">Open the link in Vote. If you don’t have it yet, get Vote first, then come back and tap the button.</p>
+<div class="cta"><a class="btn solid" id="fl-open" href="/" hidden>Open Vote</a></div>
+<div class="cta">
+<a class="store-badge" href="https://apps.apple.com/app/id6817733699" rel="noopener noreferrer"><img src="/assets/img/badges/app-store.svg" width="156" height="52" alt="Download on the App Store"></a>
+<a class="store-badge" href="https://play.google.com/store/apps/details?id=com.ahmettceren.voteclaude.rn" rel="noopener noreferrer"><img src="/assets/img/badges/google-play.png" width="175" height="52" alt="Get it on Google Play"></a>
+</div>
+<noscript><p class="lead">Open this link on your phone, in Vote.</p></noscript>
+</div></section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-identity" id="about" itemscope itemtype="https://schema.org/Organization"><p>© 2026 <span itemprop="name">Vote: Better Together</span>. All rights reserved.</p><p>Made in Toronto by <span itemprop="legalName">1001062572 Ontario Inc.</span>, operating as <span itemprop="alternateName">CRN Studio</span>.</p><a href="mailto:support@votebettertogether.com" itemprop="email">support@votebettertogether.com</a></div>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/#about">About</a>
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/terms/">Terms of Use</a>
+      <a href="/support/">Support</a>
+      <a href="/child-safety/">Child safety</a>
+      <a href="/delete-account/">Delete your account</a>
+      <a href="/kvkk/" lang="tr">KVKK Aydınlatma Metni</a>
+    </nav>
+    <nav class="foot-social" aria-label="LinkedIn">
+      <a href="https://www.linkedin.com/company/vote-better-together/" rel="noopener noreferrer">Company LinkedIn</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

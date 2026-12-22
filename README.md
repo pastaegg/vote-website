@@ -11,6 +11,7 @@ The website for **Vote: Better Together**: a homepage plus the Privacy Policy, T
 | Delete account | https://votebettertogether.com/delete-account/ | Google Play "Delete account URL" (Data safety) |
 | Child safety | https://votebettertogether.com/child-safety/ | Google Play child safety standards (CSAE) URL |
 | Email link | https://votebettertogether.com/auth/confirm/ | Where the app's sign-up and password-reset emails link (not indexed) |
+| Friend's link | https://votebettertogether.com/f/ | Where a friend's link from the app leads when Vote isn't installed (not indexed; the token stays behind the `#`) |
 
 ## Editing
 
@@ -26,6 +27,7 @@ The legal text originated in the app's canonical legal file (`www/app/i18n/legal
 - `src/home.html`: homepage body
 - `src/legal-en.js`: reviewed website copy of the English legal drafts, including deletion instructions
 - `src/email-link.js`, `src/email-link.json`: the email link page's script and its words in the app's 13 languages
+- `src/friend-link.js`, `src/friend-link.json`: the friend link page's script and its words in the same 13 languages
 - `scripts/build.mjs`: layout, website-only legal sections, sitemap, manifest
 - `assets/site.css`: styles, on the app's own tokens (the app repo's `mobile/components/theme.tsx`), in its Violet look (the owner's style sheet, 17 Dec 2026): light is the app's Day, dark its Night; the font is the app's Geist, 400 to 700, Latin and Latin Extended subsets as woff2 (SIL OFL, `assets/fonts/OFL.txt`)
 - `assets/img/hero-eros.webp`: the owner's Eros carrying a heart, Violet on Pale Lavender (the app icon's art, 17 Dec 2026), for the hero
