@@ -9,7 +9,7 @@ const script = fs.readFileSync(new URL('../scripts/stage-site.mjs', import.meta.
 // This fixture describes the complete public website independently of the
 // copy implementation. Forbidden files exercise the publication boundary.
 const publicFiles = [
-  'index.html', '404.html', 'auth/confirm/index.html', 'child-safety/index.html',
+  'index.html', '404.html', 'auth/confirm/index.html', 'f/index.html', 'child-safety/index.html',
   'kvkk/index.html', 'acik-riza/index.html', 'tr/index.html',
   ...['privacy', 'terms', 'support', 'delete-account', 'child-safety'].map(p => `tr/${p}/index.html`),
   ...['privacy', 'terms', 'support', 'delete-account'].flatMap(p => [`${p}.html`, `${p}/index.html`]),

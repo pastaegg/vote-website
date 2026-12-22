@@ -516,6 +516,31 @@ pages['auth/confirm/index.html'] = layout({
 </div></section>`
 });
 
+/* A friend's link (src/friend-link.js, words in src/friend-link.json): opens the app, or says where to get it. Its script is
+   inline and pinned by its hash; it may talk to nobody. Not indexed. */
+const friendWords = JSON.parse(read('friend-link.json'));
+const friendScript = read('friend-link.js').replace('__STRINGS__', () => scriptJson(friendWords));
+pages['f/index.html'] = layout({
+  file: 'f/index.html',
+  title: 'A friend’s link',
+  description: 'Opens a friend’s link in Vote.',
+  csp: policy(`'sha256-${digest(friendScript)}'`),
+  head: `<meta name="robots" content="noindex, nofollow, noarchive">
+<script>${friendScript}</script>
+`,
+  body: `<section class="closing linkpage" data-vote-friend-link><div class="wrap">
+<div class="mark">${MARK}</div>
+<h1 id="fl-title">${esc(friendWords.en.title)}</h1>
+<p class="lead" id="fl-text">${esc(friendWords.en.text)}</p>
+<div class="cta"><a class="btn solid" id="fl-open" href="/" hidden>${esc(friendWords.en.open)}</a></div>
+<div class="cta">
+<a class="store-badge" href="https://apps.apple.com/app/id6817733699" rel="noopener noreferrer"><img src="/assets/img/badges/app-store.svg" width="156" height="52" alt="Download on the App Store"></a>
+<a class="store-badge" href="https://play.google.com/store/apps/details?id=com.ahmettceren.voteclaude.rn" rel="noopener noreferrer"><img src="/assets/img/badges/google-play.png" width="175" height="52" alt="Get it on Google Play"></a>
+</div>
+<noscript><p class="lead">Open this link on your phone, in Vote.</p></noscript>
+</div></section>`
+});
+
 /* The flat addresses (privacy.html …) some listings and older builds use
    lead to the pages. */
 const moved = to => `<!doctype html><html lang="en"><head><meta charset="utf-8">${securityHead(policy())}<title>${NAME}</title><link rel="canonical" href="${SITE}${to}"><meta http-equiv="refresh" content="0; url=${to}"></head><body><p><a href="${to}">${SITE}${to}</a></p></body></html>\n`;

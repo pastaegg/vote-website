@@ -1,0 +1,93 @@
+{
+  "en": {
+    "title": "A friend is waiting for you on Vote",
+    "text": "Open the link in Vote. If you don’t have it yet, get Vote first, then come back and tap the button.",
+    "open": "Open Vote",
+    "brokenTitle": "This link isn’t complete",
+    "brokenText": "Ask your friend to send it again."
+  },
+  "tr": {
+    "title": "Bir arkadaşın seni Vote’ta bekliyor",
+    "text": "Linki Vote’ta aç. Uygulama sende yoksa önce indir, sonra buraya dönüp düğmeye dokun.",
+    "open": "Vote’yi aç",
+    "brokenTitle": "Bu link eksik",
+    "brokenText": "Arkadaşından yeniden göndermesini iste."
+  },
+  "de": {
+    "title": "Jemand wartet auf Vote auf dich",
+    "text": "Öffne den Link in Vote. Falls du die App noch nicht hast, lade sie zuerst, komm dann zurück und tippe auf den Button.",
+    "open": "Vote öffnen",
+    "brokenTitle": "Dieser Link ist unvollständig",
+    "brokenText": "Bitte darum, ihn noch einmal zu senden."
+  },
+  "es": {
+    "title": "Una amistad te espera en Vote",
+    "text": "Abre el enlace en Vote. Si aún no tienes la app, descárgala primero, vuelve aquí y toca el botón.",
+    "open": "Abrir Vote",
+    "brokenTitle": "Este enlace está incompleto",
+    "brokenText": "Pide que te lo envíen de nuevo."
+  },
+  "fr": {
+    "title": "Un ami t’attend sur Vote",
+    "text": "Ouvre le lien dans Vote. Si tu n’as pas encore l’app, télécharge-la d’abord, puis reviens ici et touche le bouton.",
+    "open": "Ouvrir Vote",
+    "brokenTitle": "Ce lien est incomplet",
+    "brokenText": "Demande qu’on te le renvoie."
+  },
+  "it": {
+    "title": "Qualcuno ti aspetta su Vote",
+    "text": "Apri il link in Vote. Se non hai ancora l’app, scaricala, poi torna qui e tocca il pulsante.",
+    "open": "Apri Vote",
+    "brokenTitle": "Questo link è incompleto",
+    "brokenText": "Chiedi che te lo rimandino."
+  },
+  "pt": {
+    "title": "Uma amizade espera você no Vote",
+    "text": "Abra o link no Vote. Se ainda não tem o app, baixe primeiro, depois volte aqui e toque no botão.",
+    "open": "Abrir o Vote",
+    "brokenTitle": "Este link está incompleto",
+    "brokenText": "Peça para enviarem de novo."
+  },
+  "ar": {
+    "title": "صديق ينتظرك على Vote",
+    "text": "افتح الرابط في Vote. إن لم يكن التطبيق لديك، فنزّله أولًا ثم عد إلى هنا واضغط الزر.",
+    "open": "فتح Vote",
+    "brokenTitle": "هذا الرابط غير مكتمل",
+    "brokenText": "اطلب إرساله مرة أخرى."
+  },
+  "hi": {
+    "title": "एक दोस्त Vote पर आपका इंतज़ार कर रहा है",
+    "text": "लिंक को Vote में खोलें। ऐप नहीं है तो पहले डाउनलोड करें, फिर यहाँ लौटकर बटन पर टैप करें।",
+    "open": "Vote खोलें",
+    "brokenTitle": "यह लिंक अधूरा है",
+    "brokenText": "इसे दोबारा भेजने को कहें।"
+  },
+  "ja": {
+    "title": "友だちがVoteで待っています",
+    "text": "Voteでリンクを開いてください。まだアプリがない場合は、先にダウンロードしてからここに戻り、ボタンをタップしてください。",
+    "open": "Vote を開く",
+    "brokenTitle": "このリンクは不完全です",
+    "brokenText": "もう一度送ってもらってください。"
+  },
+  "ko": {
+    "title": "친구가 Vote에서 기다리고 있어요",
+    "text": "Vote에서 링크를 여세요. 아직 앱이 없다면 먼저 받은 뒤 여기로 돌아와 버튼을 누르세요.",
+    "open": "Vote 열기",
+    "brokenTitle": "링크가 완전하지 않아요",
+    "brokenText": "다시 보내 달라고 하세요."
+  },
+  "zh-Hans": {
+    "title": "有朋友在 Vote 等你",
+    "text": "请在 Vote 中打开链接。如果还没有应用，请先下载，再回到这里点按按钮。",
+    "open": "打开 Vote",
+    "brokenTitle": "这个链接不完整",
+    "brokenText": "请朋友重新发送。"
+  },
+  "zh-Hant": {
+    "title": "有朋友在 Vote 等你",
+    "text": "請在 Vote 中打開連結。如果還沒有 App，請先下載，再回到這裡點按按鈕。",
+    "open": "開啟 Vote",
+    "brokenTitle": "這個連結不完整",
+    "brokenText": "請朋友重新傳送。"
+  }
+}

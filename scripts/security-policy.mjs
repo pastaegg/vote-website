@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const requiredPages = ['index.html', 'tr/index.html', ...['privacy', 'terms', 'support', 'delete-account', 'child-safety'].map(p => `tr/${p}/index.html`), '404.html', 'auth/confirm/index.html', 'child-safety/index.html', ...['privacy', 'terms', 'support', 'delete-account'].flatMap(p => [`${p}.html`, `${p}/index.html`])];
+export const requiredPages = ['index.html', 'tr/index.html', ...['privacy', 'terms', 'support', 'delete-account', 'child-safety'].map(p => `tr/${p}/index.html`), '404.html', 'auth/confirm/index.html', 'f/index.html', 'child-safety/index.html', ...['privacy', 'terms', 'support', 'delete-account'].flatMap(p => [`${p}.html`, `${p}/index.html`])];
 /* The English pages' one line (each English page that has a Turkish twin
    under /tr/): a browser whose first language is Turkish goes to the twin,
    unless the visitor chose English (?lang=en, the Turkish pages' "English"
@@ -217,10 +217,10 @@ export function checkSecurityPage(html, file, css) {
   if (refreshes.length) assert.equal(refreshes[0].attributes.get('content'), aliases.get(file), `${file}: fixed internal refresh destination`);
 
   const scripts = starts.filter(t => t.name === 'script');
-  const isAuth = file === 'auth/confirm/index.html';
+  const isAuth = file === 'auth/confirm/index.html', isFriend = file === 'f/index.html';
   const hasLanguage = languagePages.includes(file);
   const isLanding = landingPages.includes(file);
-  assert.equal(scripts.length, Number(isAuth || hasLanguage) + Number(isLanding), `${file}: permitted script count`);
+  assert.equal(scripts.length, Number(isAuth || isFriend || hasLanguage) + Number(isLanding), `${file}: permitted script count`);
   if (hasLanguage) {
     assert.equal(scripts[0].attributes.size, 0, `${file}: language script must be plain inline HTML`);
     assert.equal(scripts[0].text, isLanding ? landingLanguageScript : languageScript, `${file}: only the pinned language script`);
@@ -241,12 +241,17 @@ export function checkSecurityPage(html, file, css) {
     assert.ok(starts.some(t => t.attributes.has('data-vote-email-link')), `${file}: email-link marker`);
     assert.ok(metas.some(t => t.attributes.get('name') === 'robots' && t.attributes.get('content') === 'noindex, nofollow, noarchive'), `${file}: auth must not be indexed`);
   }
+  if (isFriend) {
+    assert.equal(scripts[0].attributes.size, 0, `${file}: friend link script must be plain inline HTML`);
+    assert.ok(!/fetch|XMLHttp|sendBeacon|WebSocket|innerHTML|localStorage|sessionStorage|document\.cookie|console\./.test(scripts[0].text), `${file}: the friend link script sends and keeps nothing`);
+    assert.ok(metas.some(t => t.attributes.get('name') === 'robots' && t.attributes.get('content') === 'noindex, nofollow, noarchive'), `${file}: a friend's link must not be indexed`);
+  }
   const expected = new Map([
     ...['default-src', 'script-src-attr', 'style-src-attr', 'object-src', 'frame-src', 'worker-src', 'base-uri', 'form-action'].map(name => [name, "'none'"]),
     ...['style-src', 'font-src', 'img-src', 'manifest-src'].map(name => [name, "'self'"]),
     ['upgrade-insecure-requests', ''],
     ['script-src', [
-      isAuth || hasLanguage ? `'sha256-${digest(scripts[0].text)}'` : '',
+      isAuth || isFriend || hasLanguage ? `'sha256-${digest(scripts[0].text)}'` : '',
       isLanding ? landingSources.script : ''
     ].filter(Boolean).join(' ') || "'none'"],
     ['connect-src', isAuth ? authConnections : isLanding ? landingSources.connect : "'none'"],

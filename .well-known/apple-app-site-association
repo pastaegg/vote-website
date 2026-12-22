@@ -5,9 +5,10 @@
       {
         "appID": "R79UKGUVH8.com.ahmettceren.voteclaude.rn",
         "appIDs": ["R79UKGUVH8.com.ahmettceren.voteclaude.rn"],
-        "paths": ["/auth/confirm/*"],
+        "paths": ["/auth/confirm/*", "/f/*"],
         "components": [
-          { "/": "/auth/confirm/*", "comment": "Sign-up confirmation and password-reset links" }
+          { "/": "/auth/confirm/*", "comment": "Sign-up confirmation and password-reset links" },
+          { "/": "/f/*", "comment": "A friend's link" }
         ]
       }
     ]
