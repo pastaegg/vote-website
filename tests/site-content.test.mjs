@@ -148,7 +148,7 @@ test('Turkish visitors get the Turkish homepage, and each homepage names the oth
     assert.ok(!read(file).includes('googletagmanager.com'), `${file}: no measurement code or permissions`);
   }
   for (const store of ['https://apps.apple.com/app/id6817733699', 'https://play.google.com/store/apps/details?id=com.ahmettceren.voteclaude.rn']) assert.equal(tr.split(`href="${store}"`).length - 1, 2, store);
-  for (const img of [...tr.matchAll(/src="(\/assets\/img\/screen-[^"]+)"/g)].map(m => m[1])) assert.ok(img.endsWith('-tr.webp'), `${img}: Turkish screens on the Turkish page`);
+  for (const img of [...tr.matchAll(/src="(\/assets\/img\/card-[^"]+)"/g)].map(m => m[1])) assert.ok(img.endsWith('-tr.webp'), `${img}: Turkish screens on the Turkish page`);
 });
 
 test('photo checks are described as the Privacy Policy describes them: automatic for clear cases, a person otherwise', () => {

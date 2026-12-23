@@ -21,10 +21,10 @@ const publicFiles = [
   'assets/email/vote-icon-144.png',
   'assets/img/app-store-icon.png', 'assets/img/badges/app-store.svg', 'assets/img/badges/google-play.png',
   'assets/img/icon-192.png', 'assets/img/icon-512.png', 'assets/img/og.jpg',
-  'assets/img/hero-eros.webp', 'assets/img/screen-read.webp', 'assets/img/screen-result.webp',
-  'assets/img/screen-two-yeses.webp', 'assets/img/screen-community.webp',
-  'assets/img/screen-couple.webp', 'assets/img/screen-discover.webp',
-  ...['read', 'result', 'two-yeses', 'community', 'couple', 'discover'].map(n => `assets/img/screen-${n}-tr.webp`)
+  'assets/img/hero-logo.webp', 'assets/img/card-read.webp', 'assets/img/card-result.webp',
+  'assets/img/card-two-yeses.webp', 'assets/img/card-friend.webp',
+  'assets/img/card-couple.webp', 'assets/img/card-discover.webp',
+  ...['read', 'result', 'two-yeses', 'friend', 'couple', 'discover'].map(n => `assets/img/card-${n}-tr.webp`)
 ];
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vote-artifact-'));
