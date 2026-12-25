@@ -2,7 +2,7 @@
    docs kvkk and consent), copied word for word. Turkish is authoritative. */
 export default {
   "lang": "tr",
-  "version": "2026-12-25",
+  "version": "2026-12-26",
   "docs": {
     "kvkk": {
       "title": "KVKK Aydınlatma Metni",
