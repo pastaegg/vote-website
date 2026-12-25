@@ -29,10 +29,10 @@ The legal text originated in the app's canonical legal file (`www/app/i18n/legal
 - `src/email-link.js`, `src/email-link.json`: the email link page's script and its words in the app's 13 languages
 - `src/friend-link.js`, `src/friend-link.json`: the friend link page's script and its words in the same 13 languages
 - `scripts/build.mjs`: layout, website-only legal sections, sitemap, manifest
-- `assets/site.css`: styles, on the app's own tokens (the app repo's `mobile/components/theme.tsx`), in its rose look (the owner, 22 Dec 2026): light is the app's Day, dark its Night; the font is the app's Geist, 400 to 700, Latin and Latin Extended subsets as woff2 (SIL OFL, `assets/fonts/OFL.txt`)
+- `assets/site.css`: styles, on the app's own tokens (the app repo's `mobile/components/tones.ts` and `theme.tsx`), in its Classic theme (the owner, 25 Dec 2026): burgundy, lime, pink, teal and orange on a pale grey page; light is the app's Day, dark its Night; the font is that theme's own, Google Sans Flex with round ends (the app's `VoteRound_*.ttf`), 400 to 700, Latin and Latin Extended subsets as woff2 (SIL OFL, `assets/fonts/OFL.txt`)
 - `assets/img/hero-logo.webp`: the owner's logo, a winged head and a heart on rose (the app icon's art, 22 Dec 2026), for the hero
 - `assets/img/app-store-icon.png`: the app icon (the app's `mobile/assets/icon.png`; since 22 Dec 2026 the owner's winged head and heart on rose); the favicons, `icon-192/512.png`, `apple-touch-icon.png` and the emails' `vote-icon-144.png` are made from it
-- `assets/img/card-*.webp`: graphics drawn from the app's own cards, bars and badges in place of its screenshots (the owner, 22 Dec 2026) (photos feature models, names are fictional; the photo licence covers marketing, not redistribution)
+- `assets/img/card-*.webp`: graphics drawn from the app's own cards, bars and line icons in its Classic theme, in place of screenshots (the owner, 22 and 25 Dec 2026) (photos feature models, names are fictional; the photo licence covers marketing, not redistribution)
 - `assets/email/`: images the app's emails load (the logo, `vote-icon-144.png`)
 - `scripts/stage-site.mjs`: builds `_site/` with only intended public pages and assets
 

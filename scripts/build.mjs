@@ -123,8 +123,8 @@ ${securityHead(csp)}${head}<meta name="viewport" content="width=device-width, in
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1310" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5F5F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121116" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${NAME}">
@@ -144,8 +144,8 @@ ${securityHead(csp)}${head}<meta name="viewport" content="width=device-width, in
 <link rel="icon" href="/assets/img/app-store-icon.png" type="image/png" sizes="1024x1024">
 <link rel="apple-touch-icon" href="/assets/img/app-store-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/geist-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/geist-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vote-round-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vote-round-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${cssHref}" integrity="${cssIntegrity}" crossorigin="anonymous">
 </head>
 <body>
@@ -572,7 +572,7 @@ fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
 // owner's AdMob account, 23 Oct 2026; the app's App ID carries the same id).
 fs.writeFileSync(path.join(root, 'app-ads.txt'), 'google.com, pub-8547648770010342, DIRECT, f08c47fec0942fa0\n');
 fs.writeFileSync(path.join(root, 'site.webmanifest'), JSON.stringify({
-  name: NAME, short_name: 'Vote', start_url: '/', display: 'browser', background_color: '#FFFFFF', theme_color: '#FFFFFF',
+  name: NAME, short_name: 'Vote', start_url: '/', display: 'browser', background_color: '#F5F5F5', theme_color: '#F5F5F5',
   icons: [{ src: '/assets/img/app-store-icon.png', sizes: '1024x1024', type: 'image/png' }]
 }, null, 2) + '\n');
 

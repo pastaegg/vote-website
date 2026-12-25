@@ -17,7 +17,7 @@ const publicFiles = [
   'security.txt', '.well-known/security.txt', 'apple-app-site-association',
   '.well-known/apple-app-site-association', '.well-known/assetlinks.json', 'apple-touch-icon.png',
   'favicon-32.png', 'favicon.ico', 'assets/site.css', 'assets/fonts/OFL.txt',
-  ...[400, 500, 600, 700].flatMap(w => [`assets/fonts/geist-${w}-latin.woff2`, `assets/fonts/geist-${w}-latin-ext.woff2`]),
+  ...[400, 500, 600, 700].flatMap(w => [`assets/fonts/vote-round-${w}-latin.woff2`, `assets/fonts/vote-round-${w}-latin-ext.woff2`]),
   'assets/email/vote-icon-144.png',
   'assets/img/app-store-icon.png', 'assets/img/badges/app-store.svg', 'assets/img/badges/google-play.png',
   'assets/img/icon-192.png', 'assets/img/icon-512.png', 'assets/img/og.jpg',
