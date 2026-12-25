@@ -423,7 +423,7 @@ pages['tr/support/index.html'] = docPage({
       ['İçgüdülerine güven', 'Eşleşmeyi bitirmek, engellemek ya da bir endişeni bildirmek için güvenlik menüsünü kullan; uygulamayı kullanamıyorsan destek adresine yaz.']
     ] },
     { title: 'İletişim', rows: [
-      ['Vote’yi kim işletiyor', 'Vote: Better Together, Ontario’da kurulmuş, Toronto, Ontario, Kanada’da bulunan ve CRN Studio adıyla faaliyet gösteren 1001062572 Ontario Inc. şirketi tarafından bağımsız olarak geliştirilir ve işletilir.'],
+      ['Vote’u kim işletiyor', 'Vote: Better Together, Ontario’da kurulmuş, Toronto, Ontario, Kanada’da bulunan ve CRN Studio adıyla faaliyet gösteren 1001062572 Ontario Inc. şirketi tarafından bağımsız olarak geliştirilir ve işletilir.'],
       ['Uygulamayı kullanamıyorsan', `<p><a href="mailto:${EMAIL}">${EMAIL}</a> adresine yaz. Mümkünse Vote hesabının e-posta adresinden gönder ya da hesabını bulabilmemiz için nasıl giriş yaptığını (Apple, Google ya da e-posta) söyle.</p>`]
     ] }
   ]

@@ -21,21 +21,21 @@
   "tr": {
     "opening": "Vote açılıyor…",
     "openHint": "Vote açılmazsa düğmeye dokun. E-postayı istediğin telefonda çalışır.",
-    "open": "Vote’yi aç",
+    "open": "Vote’u aç",
     "here": "Bu cihazda Vote yok mu? Burada onayla",
     "confirmTitle": "E-postanı onayla",
-    "confirmText": "{email} adresini burada onayla, sonra telefonunda Vote’yi açıp giriş yap.",
+    "confirmText": "{email} adresini burada onayla, sonra telefonunda Vote’u açıp giriş yap.",
     "confirm": "E-postamı onayla",
     "busy": "Bir saniye…",
     "doneTitle": "E-postan onaylandı",
-    "doneText": "Telefonunda Vote’yi aç ve {email} ile giriş yap.",
+    "doneText": "Telefonunda Vote’u aç ve {email} ile giriş yap.",
     "resetTitle": "Bunu telefonunda aç",
-    "resetText": "Yeni şifreni Vote’de seçersin. Bu e-postayı Vote’nin olduğu telefonda aç ve oradaki düğmeye dokun.",
+    "resetText": "Yeni şifreni Vote’ta seçersin. Bu e-postayı Vote’un olduğu telefonda aç ve oradaki düğmeye dokun.",
     "expiredTitle": "Bu bağlantının süresi doldu",
-    "expiredText": "Bağlantılar bir saat geçerli ve yalnızca bir kez çalışır. E-postanı zaten onayladıysan giriş yapman yeterli. Onaylamadıysan Vote’yi aç ve yeni bir bağlantı gönder.",
+    "expiredText": "Bağlantılar bir saat geçerli ve yalnızca bir kez çalışır. E-postanı zaten onayladıysan giriş yapman yeterli. Onaylamadıysan Vote’u aç ve yeni bir bağlantı gönder.",
     "brokenTitle": "Bu bağlantı eksik",
-    "brokenText": "Vote’den gelen en yeni e-postayı aç ya da uygulamadan yeni bir bağlantı iste.",
-    "failedText": "Vote’ye ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene."
+    "brokenText": "Vote’tan gelen en yeni e-postayı aç ya da uygulamadan yeni bir bağlantı iste.",
+    "failedText": "Vote’a ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene."
   },
   "de": {
     "opening": "Vote wird geöffnet…",

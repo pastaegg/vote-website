@@ -9,7 +9,7 @@
   "tr": {
     "title": "Bir arkadaşın seni Vote’ta bekliyor",
     "text": "Linki Vote’ta aç. Uygulama sende yoksa önce indir, sonra buraya dönüp düğmeye dokun.",
-    "open": "Vote’yi aç",
+    "open": "Vote’u aç",
     "brokenTitle": "Bu link eksik",
     "brokenText": "Arkadaşından yeniden göndermesini iste."
   },
